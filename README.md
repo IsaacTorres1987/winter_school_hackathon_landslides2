@@ -7,7 +7,7 @@ A starting point for a team hackathon project with people and coding agents. It 
 1. Click **Use this template** and create your team's repository. It can be private.
 2. Clone it, and open it in your coding agent.
 3. Connect Linear: add its MCP server to your agent (Claude Code: `claude mcp add --transport http linear-server https://mcp.linear.app/mcp`, then sign in through `/mcp`).
-4. Put your Linear team key into `docs/agents/issue-tracker.md`, or tell your agent: "Our Linear team key is ABC."
+4. Put your Linear team identifier into `docs/agents/issue-tracker.md`, or tell your agent: "Our Linear team is ABC." The identifier is the prefix in issue IDs like ABC-12, not a secret; access goes through each person's own sign-in.
 5. Open `docs/` in [Obsidian](https://obsidian.md) and write your mission or project at the top of `docs/index.md`.
 6. Start with `/plan`.
 

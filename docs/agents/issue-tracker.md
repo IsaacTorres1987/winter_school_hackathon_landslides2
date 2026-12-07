@@ -1,8 +1,8 @@
 # Issue tracker: Linear
 
-Issues for this repo live in Linear, team **`<TEAM KEY>`**. Use the Linear MCP server for all operations. A ticket is a Linear issue.
+Issues for this repo live in Linear, team **`<TEAM>`**. Use the Linear MCP server for all operations. A ticket is a Linear issue.
 
-The team key is still open: replace `<TEAM KEY>` above with your team's key (for example `HACK`), or ask your agent to.
+The team is still open: replace `<TEAM>` above with your team's identifier, the prefix in its issue IDs (for example `HACK` in `HACK-12`), or ask your agent to. It is not a secret; access goes through each person's own sign-in to the Linear MCP server.
 
 ## Conventions
 
@@ -17,7 +17,7 @@ The team key is still open: replace `<TEAM KEY>` above with your team's key (for
 
 ## When a skill says "publish to the issue tracker"
 
-Create a Linear issue in team `<TEAM KEY>`.
+Create a Linear issue in team `<TEAM>`.
 
 ## When a skill says "fetch the relevant ticket"
 
