@@ -1,0 +1,19 @@
+# Created by the skills
+/verify/
+docs/personal/
+
+# Secrets
+.env
+.env.*
+
+# Local settings
+**/.obsidian/workspace*.json
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Environments and caches
+.venv/
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
