@@ -40,7 +40,7 @@ hackathon-template/
 ├── .claude/skills/    core: links to .agents/skills/, for Claude Code
 ├── AGENTS.md          the team rules: where code, data, knowledge and tasks go
 ├── CLAUDE.md          one line, @AGENTS.md, for Claude Code
-├── docs/              Obsidian vault: index.md; raw/ and personal/ (gitignored) when first used
+├── docs/              Obsidian vault: index.md, raw/ for sources, personal/ for drafts (gitignored)
 │   └── agents/        tells the skills: Linear for tasks, docs/ for knowledge
 ├── src/               code
 ├── data/              data files; large files through Git LFS

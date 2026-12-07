@@ -1,6 +1,7 @@
 # Created by the skills
 /verify/
-docs/personal/
+docs/personal/*
+!docs/personal/.gitkeep
 
 # Secrets
 .env
