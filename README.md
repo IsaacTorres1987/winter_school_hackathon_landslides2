@@ -2,6 +2,26 @@
 
 A starting point for a team hackathon project with people and coding agents. It comes with the [agent-harness](https://github.com/luca-bettermann/agent-harness) skills installed and set up for a three-day team project: tasks in Linear, knowledge in an Obsidian vault, code and data in this repo.
 
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/environment-dark.svg">
+  <img alt="Instructions sit above Knowledge, Tasks and Code and instruct each of them; retro loops on Instructions. Knowledge and Tasks connect by plan and promote, Tasks and Code by implement and close; verify loops on Code." src=".github/environment-light.svg">
+</picture>
+
+Work lives in four buckets: **Instructions** (`AGENTS.md` and the skills), **Knowledge** (`docs/`), **Tasks** (Linear) and **Code** (`src/`, `data/`). Each arrow is a skill you call in your agent:
+
+| Call | When | What it does |
+| --- | --- | --- |
+| `/plan` | you have an idea or a goal | grills you on the intent, then cuts it into Linear issues with acceptance criteria |
+| `/implement` | an issue is ready | works one issue on its own branch, checks first |
+| `/verify` | you want to see that it works | checks the work against every criterion; `implement` and `close` run it too |
+| `/close` | the criteria are met | ticks the criteria, writes the outcome, merges, sets the issue Done |
+| `/promote` | an issue is closed | moves what lasts into `docs/` and marks the issue `promoted` |
+| `/retro` | after a session | proposes changes to `AGENTS.md` and the skills |
+
+The [agent-harness README](https://github.com/luca-bettermann/agent-harness#readme) explains the concept and its three principles.
+
 ## Start
 
 1. Click **Use this template** and create your team's repository. It can be private.
@@ -15,6 +35,7 @@ A starting point for a team hackathon project with people and coding agents. It 
 
 ```text
 hackathon-template/
+├── .github/           the concept graphic, from agent-harness v1.0.0
 ├── .agents/skills/    core: the agent-harness skills, installed unchanged
 ├── .claude/skills/    core: links to .agents/skills/, for Claude Code
 ├── AGENTS.md          the team rules: where code, data, knowledge and tasks go
@@ -25,8 +46,6 @@ hackathon-template/
 ├── data/              data files; large files through Git LFS
 └── .gitignore         verify/, docs/personal/, .env and local files
 ```
-
-The six skills are the arrows of the agent harness: `/plan`, `/implement`, `/verify`, `/close`, `/promote` and `/retro`. The [agent-harness README](https://github.com/luca-bettermann/agent-harness#readme) explains the concept.
 
 Large files in `data/` (models, scans, archives) go through [Git LFS](https://git-lfs.com): `git lfs track "data/*.ifc"`, then commit `.gitattributes`.
 
