@@ -1,0 +1,15 @@
+# Assets classed RED, with the people exposed and the datasets the triage used.
+PREFIX lst:  <https://example.org/landslide-triage/def#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dct:  <http://purl.org/dc/terms/>
+
+SELECT ?name ?risk ?confidence ?population (GROUP_CONCAT(DISTINCT ?title; separator=" | ") AS ?datasets)
+WHERE {
+  ?result a lst:TriageResult ; lst:triageClass "RED" ; lst:forAsset ?asset ;
+          lst:risk ?risk ; lst:confidence ?confidence ; prov:wasGeneratedBy ?act .
+  ?asset rdfs:label ?name ; lst:population ?population .
+  ?act prov:used ?ds . ?ds dct:title ?title .
+}
+GROUP BY ?name ?risk ?confidence ?population
+ORDER BY DESC(?risk)

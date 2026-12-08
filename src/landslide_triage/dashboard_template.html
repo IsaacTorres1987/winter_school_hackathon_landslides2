@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landslide early-warning triage – Team 1 draft</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1f2328; --muted: #5f6670; --line: #dedbd2;
+    --red: #b42318; --amber: #c27c00; --green: #2f7d4f; --accent: #2f5d8a;
+    --red-bg: #fde8e6; --amber-bg: #fff3d6; --green-bg: #e4f3e9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 17px; margin: 0; font-weight: 650; }
+  header .sub { color: var(--muted); font-size: 12px; }
+  .example { background: #fff0c2; color: #6b4e00; border: 1px solid #e8cf7a; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-left: auto; }
+  label.ctl { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  select, input[type=range] { font: inherit; }
+  select { padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+  main { display: grid; grid-template-columns: minmax(420px, 1fr) 430px; gap: 16px; padding: 16px 20px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card h2 { font-size: 14px; margin: 0 0 10px; font-weight: 650; }
+  .card h3 { font-size: 13px; margin: 14px 0 6px; font-weight: 650; }
+  #mapwrap { position: relative; }
+  svg#map { width: 100%; height: auto; max-height: 74vh; display: block; background: #eef0ea; border-radius: 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .ramp { display: inline-flex; vertical-align: middle; border: 1px solid var(--line); }
+  .ramp span { width: 22px; height: 10px; display: inline-block; }
+  .key { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .badge { display: inline-block; min-width: 54px; text-align: center; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+  .b-RED { background: var(--red-bg); color: var(--red); border: 1px solid #f3b8b2; }
+  .b-AMBER { background: var(--amber-bg); color: #8a5800; border: 1px solid #f0d38c; }
+  .b-GREEN { background: var(--green-bg); color: var(--green); border: 1px solid #b5dcc3; }
+  .alerts { max-height: 300px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+  .alerts li { display: grid; grid-template-columns: 64px 1fr; gap: 8px; padding: 7px 6px; border-bottom: 1px solid #f0eee8; cursor: pointer; border-radius: 6px; }
+  .alerts li:hover, .alerts li.sel { background: #f3f5f8; }
+  .alerts .nm { font-weight: 600; }
+  .alerts .why { color: var(--muted); font-size: 12px; }
+  .chip { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 4px; background: #e9eef6; color: var(--accent); margin-left: 4px; }
+  .chip.ds { background: #efe7fb; color: #5b3a9b; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+  .metric { background: #f7f8fa; border-radius: 8px; padding: 6px 8px; }
+  .metric .v { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .metric .l { font-size: 11px; color: var(--muted); }
+  ul.plain { margin: 4px 0; padding-left: 18px; }
+  ul.plain li { margin: 2px 0; }
+  .act-ok::marker { content: "✓  "; color: var(--green); }
+  .act-no { color: var(--muted); }
+  .act-no::marker { content: "✕  "; color: var(--red); }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #efede7; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  a { color: var(--accent); }
+  .muted { color: var(--muted); }
+  .citizen { font-size: 16px; font-weight: 600; padding: 10px 12px; border-radius: 8px; margin-top: 6px; }
+  #budget .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  #budget input[type=range] { width: 280px; }
+  .bottom { grid-column: 1 / -1; display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+  .zone:hover { stroke: #333; stroke-width: 1.2; }
+  .asset { cursor: pointer; }
+  .placeholder { border: 1px dashed #c9c4b6; border-radius: 8px; padding: 8px 10px; color: var(--muted); font-size: 12px; margin-top: 10px; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } .bottom { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Landslide early-warning triage</h1>
+    <div class="sub">Team 1 · Earth × Linked Data &amp; Data Spaces · <span id="region"></span></div>
+  </div>
+  <span class="example" title="All data on this page is synthetic until the real sources are plugged in">EXAMPLE DATA</span>
+  <div class="controls">
+    <label class="ctl">Scenario <select id="scenario"></select></label>
+    <label class="ctl">View as <select id="role"></select></label>
+    <label class="ctl" id="sharewrap" title="Road operator inspections reach the triage through the data space, under policy-inspections-safety">
+      <input type="checkbox" id="shared" checked> Use operator inspections (data space)
+    </label>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="mapwrap">
+    <h2 id="maptitle">Map</h2>
+    <svg id="map" role="img" aria-label="Map of the triage region"></svg>
+    <div class="legend" id="legend"></div>
+    <div class="placeholder">3D view of a clicked zone: planned (ticket 11). Basemap tiles and real terrain arrive with the real region (ticket 02).</div>
+  </section>
+
+  <aside style="display:flex; flex-direction:column; gap:16px;">
+    <section class="card">
+      <h2 id="alerttitle">Alerts</h2>
+      <ul class="alerts" id="alerts"></ul>
+    </section>
+    <section class="card" id="detail">
+      <h2>Details</h2>
+      <p class="muted">Click an asset or a map cell.</p>
+    </section>
+  </aside>
+
+  <div class="bottom">
+    <section class="card" id="budget">
+      <h2>What if we invest? Budget planner</h2>
+      <div class="row">
+        <input type="range" id="budgetslider" min="0" step="1">
+        <strong id="budgetval"></strong>
+        <label class="ctl"><input type="checkbox" id="showafter"> Show the map after the plan</label>
+      </div>
+      <div class="metrics" id="budgetmetrics"></div>
+      <div id="budgetbody"></div>
+    </section>
+    <section class="card" id="provenance">
+      <h2>Data, policies and rules</h2>
+      <div id="provbody"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const D = /*__DATA__*/null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const CLASS_COLOR = { RED: "#b42318", AMBER: "#d18b00", GREEN: "#2f7d4f" };
+const RAMP = ["#f4f1e4", "#f3d9a4", "#eaa868", "#d8703f", "#b23a2b", "#7a1d1d"];
+const TYPE_LABEL = { road_segment: "Road segment", bridge: "Bridge", settlement: "Settlement", building: "Building" };
+const KIND_LABEL = { zone: "Susceptibility", rainfall: "Rainfall", borehole: "Borehole", landslide: "Past landslide", inspection: "Inspection" };
+const eur = (n) => "€" + Number(n).toLocaleString("en-GB");
+const state = { scenario: D.scenarios[1].id, role: "authority", shared: true, sel: null, budgetIdx: 5, showAfter: false };
+const assetsById = Object.fromEntries(D.assets.map(a => [a.asset_id, a]));
+
+function run() {
+  const r = D.runs[state.scenario];
+  if (state.role === "authority") return state.shared ? r.shared : r.open;
+  return r.shared;   // the operator always has its own inspections; citizens see the published result
+}
+function resultFor(id, rr = run()) { return rr.results.find(x => x.asset_id === id); }
+function plan() { return run().plans[String(D.budgets[state.budgetIdx])]; }
+function classFor(id) {
+  if (state.showAfter && state.role !== "citizen") return plan().after[id];
+  return resultFor(id).class;
+}
+function hazColor(h) { return RAMP[Math.min(RAMP.length - 1, Math.floor(h * RAMP.length))]; }
+function suscColor(c) { return RAMP[Math.max(0, c - 1)]; }
+
+// ---------- projection ----------
+const [LAT0, LON0, LAT1, LON1] = D.region.bbox;
+const KX = Math.cos(((LAT0 + LAT1) / 2) * Math.PI / 180);
+const W = 760, H = Math.round(W * (LAT1 - LAT0) / ((LON1 - LON0) * KX));
+const px = (lon) => (lon - LON0) / (LON1 - LON0) * W;
+const py = (lat) => H - (lat - LAT0) / (LAT1 - LAT0) * H;
+
+function drawMap() {
+  const svg = $("map");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const rr = run();
+  const citizen = state.role === "citizen";
+  const layerIsHazard = true;
+  let s = "";
+  for (const z of D.zones) {
+    const x = px(z.lon_min), y = py(z.lat_max), w = px(z.lon_max) - x, h = py(z.lat_min) - y;
+    const zh = rr.zones[z.zone_id];
+    const fill = hazColor(zh.h);
+    const tip = citizen ? "" : `Zone ${z.zone_id}: hazard ${zh.h.toFixed(2)}, susceptibility class ${z.susceptibility}, ${zh.rain} mm in 72 h, ${zh.dry} dry days before`;
+    s += `<rect class="zone" data-zone="${z.zone_id}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(w + .4).toFixed(1)}" height="${(h + .4).toFixed(1)}" fill="${fill}" fill-opacity="${citizen ? .55 : .9}"><title>${esc(tip)}</title></rect>`;
+  }
+  if (!citizen) {
+    for (const e of D.landslides) {
+      const x = px(e.lon), y = py(e.lat);
+      s += `<g opacity=".75"><path d="M${x-4},${y-4}L${x+4},${y+4}M${x-4},${y+4}L${x+4},${y-4}" stroke="#222" stroke-width="1.6"/><title>Past landslide ${esc(e.event_id)} (${esc(e.kind)}, ${esc(e.date)})</title></g>`;
+    }
+    for (const b of D.boreholes) {
+      const x = px(b.lon), y = py(b.lat);
+      s += `<g><path d="M${x},${y-6}L${x+5},${y+4}L${x-5},${y+4}Z" fill="#fff" stroke="#2f5d8a" stroke-width="1.4"/><title>Borehole ${esc(b.borehole_id)}: ${esc(b.soil)}, bedrock at ${b.depth_to_bedrock_m} m</title></g>`;
+    }
+  }
+  const ops = state.role === "road_operator";
+  const lines = D.assets.filter(a => a.lat2 !== "");
+  const points = D.assets.filter(a => a.lat2 === "");
+  for (const a of lines) {
+    const c = CLASS_COLOR[classFor(a.asset_id)];
+    const x1 = px(a.lon), y1 = py(a.lat), x2 = px(a.lon2), y2 = py(a.lat2);
+    const sel = state.sel === a.asset_id;
+    const wide = a.type === "bridge" ? 11 : 8;
+    s += `<g class="asset" data-asset="${a.asset_id}">
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${sel ? "#111" : "#fff"}" stroke-width="${wide + 4}" stroke-linecap="round"/>
+      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${wide}" stroke-linecap="${a.type === "bridge" ? "butt" : "round"}"/>
+      <title>${esc(a.name)}</title></g>`;
+  }
+  for (const a of points) {
+    const c = CLASS_COLOR[classFor(a.asset_id)];
+    const x = px(a.lon), y = py(a.lat), sel = state.sel === a.asset_id;
+    const dim = ops ? ' opacity=".55"' : "";
+    if (a.type === "settlement") {
+      const r = 7 + Math.sqrt(a.population) / 3.2;
+      s += `<g class="asset" data-asset="${a.asset_id}"${dim}><circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${sel ? "#111" : "#fff"}" stroke-width="${sel ? 3 : 2}"/><title>${esc(a.name)}</title></g>`;
+    } else {
+      s += `<g class="asset" data-asset="${a.asset_id}"${dim}><rect x="${x-7}" y="${y-7}" width="14" height="14" rx="2" fill="${c}" stroke="${sel ? "#111" : "#fff"}" stroke-width="${sel ? 3 : 2}"/><title>${esc(a.name)}</title></g>`;
+    }
+    s += `<text x="${x + 11}" y="${y + 4}" font-size="12" font-weight="600" fill="#1f2328" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(a.name)}</text>`;
+  }
+  svg.innerHTML = s;
+  svg.querySelectorAll("[data-asset]").forEach(n => n.addEventListener("click", () => select(n.dataset.asset)));
+  svg.querySelectorAll("[data-zone]").forEach(n => n.addEventListener("click", () => selectZone(n.dataset.zone)));
+  $("maptitle").textContent = (state.showAfter && state.role !== "citizen") ? `Map after the ${eur(D.budgets[state.budgetIdx])} plan` :
+    citizen ? "Warning map" : "Hazard now, and the triage class of each asset";
+
+  const ramp = RAMP.map(c => `<span style="background:${c}"></span>`).join("");
+  let lg = `<span class="key">${citizen ? "Warning level" : "Landslide hazard (this scenario)"} <span class="ramp">${ramp}</span> low → high</span>`;
+  lg += ["RED", "AMBER", "GREEN"].map(k => `<span class="key"><span class="dot" style="background:${CLASS_COLOR[k]}"></span>${{RED: "Act now", AMBER: "Inspect within 48 h", GREEN: "Monitor"}[k]}</span>`).join("");
+  if (!citizen) lg += `<span class="key">✕ past landslide</span><span class="key">△ borehole</span><span class="key">● settlement ■ building ▬ road</span>`;
+  $("legend").innerHTML = lg;
+}
+
+// ---------- alerts ----------
+function drawAlerts() {
+  const rr = run();
+  const citizen = state.role === "citizen", ops = state.role === "road_operator";
+  const open = D.runs[state.scenario].open;
+  let items = rr.results.filter(r => r.class !== "GREEN");
+  if (ops) items = items.filter(r => ["road_segment", "bridge"].includes(assetsById[r.asset_id].type));
+  $("alerttitle").textContent = citizen ? "What this means for you" : ops ? "Alerts on your roads" : `Alerts (${items.length} of ${rr.results.length} assets)`;
+  $("alerts").innerHTML = items.map(r => {
+    const a = assetsById[r.asset_id];
+    const changed = state.role === "authority" && state.shared && resultFor(r.asset_id, open).class !== r.class;
+    const why = citizen ? r.citizen : esc(r.reasons[0]);
+    return `<li data-asset="${r.asset_id}" class="${state.sel === r.asset_id ? "sel" : ""}">
+      <span><span class="badge b-${r.class}">${r.class}</span></span>
+      <span><span class="nm">${esc(a.name)}</span>${changed ? '<span class="chip ds" title="Class changed because the operator inspection was shared">data space</span>' : ""}
+      <div class="why">${why}</div></span></li>`;
+  }).join("") || `<li><span></span><span class="muted">No alerts in this scenario.</span></li>`;
+  $("alerts").querySelectorAll("li[data-asset]").forEach(n => n.addEventListener("click", () => select(n.dataset.asset)));
+}
+
+// ---------- detail ----------
+function select(id) { state.sel = id; render(); }
+function selectZone(zid) {
+  if (state.role === "citizen") return;
+  const z = D.zones.find(x => x.zone_id === zid), zh = run().zones[zid], src = D.sources.zones;
+  state.sel = null; drawMap(); drawAlerts();
+  $("detail").innerHTML = `<h2>Map cell ${esc(zid)}</h2>
+    <div class="metrics">
+      <div class="metric"><div class="v">${zh.h.toFixed(2)}</div><div class="l">hazard now</div></div>
+      <div class="metric"><div class="v">${z.susceptibility}</div><div class="l">susceptibility class (1–5)</div></div>
+      <div class="metric"><div class="v">${zh.rain} mm</div><div class="l">72 h rain · ${zh.dry} dry days before</div></div>
+    </div>
+    <p class="muted">Slope about ${z.slope_deg}°. Susceptibility from <em>${esc(src.dataset)}</em> (${esc(src.publisher)}, ${esc(src.date)}).</p>
+    <div class="placeholder">3D view of this cell and its slope: planned (ticket 11).</div>`;
+}
+function drawDetail() {
+  const box = $("detail");
+  if (!state.sel) { box.innerHTML = `<h2>Details</h2><p class="muted">Click an asset on the map or in the alert list${state.role === "citizen" ? "" : ", or a map cell"}.</p>`; return; }
+  const a = assetsById[state.sel], r = resultFor(state.sel), role = D.roles[state.role];
+  let h = `<h2>${esc(a.name)} <span class="badge b-${r.class}">${r.class}</span></h2>
+    <div class="muted">${TYPE_LABEL[a.type]}${a.population ? ` · ${a.population} people` : ""} · owner: ${esc(a.owner)}</div>`;
+  if (state.role === "citizen") {
+    box.innerHTML = h + `<div class="citizen b-${r.class}">${esc(r.citizen)}</div><p class="muted">Issued by the regional civil protection authority. The method and the data behind it are available to authorities.</p>`;
+    return;
+  }
+  if (state.role === "road_operator" && !["road_segment", "bridge"].includes(a.type)) {
+    box.innerHTML = h + `<p class="muted">Not your asset: the authority shares only its class with you.</p>`;
+    return;
+  }
+  h += `<div class="metrics">
+      <div class="metric"><div class="v">${r.hazard.toFixed(2)}</div><div class="l">hazard</div></div>
+      <div class="metric"><div class="v">${r.risk.toFixed(2)}</div><div class="l">risk (hazard × exposure ${r.exposure.toFixed(2)})</div></div>
+      <div class="metric"><div class="v">${Math.round(r.confidence * 100)}%</div><div class="l">confidence</div></div>
+    </div>`;
+  h += `<h3>Why</h3><ul class="plain">${r.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  const ok = r.actions.filter(x => x.allowed), no = r.actions.filter(x => !x.allowed);
+  h += `<h3>Recommended now</h3><ul class="plain">${ok.map(x => `<li class="act-ok">${esc(x.name)}</li>`).join("")}</ul>`;
+  if (no.length) h += `<h3>Blocked by guardrails</h3><ul class="plain">${no.map(x => `<li class="act-no">${esc(x.name)} <span class="chip" title="${esc(D.rules[x.rule])}">${x.rule}</span></li>`).join("")}</ul>`;
+  const ev = r.evidence.filter(e => role.inspections || e.kind !== "inspection");
+  h += `<h3>Evidence <span class="muted" style="font-weight:400">from the knowledge graph (SPARQL: evidence.rq)</span></h3>
+    <table><tr><th>Type</th><th>Record</th><th>Value</th><th>Source</th></tr>
+    ${ev.map(e => `<tr><td>${KIND_LABEL[e.kind] || esc(e.kind)}</td>
+      <td>${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.label)}</a>` : esc(e.label)}${e.policy ? `<span class="chip ds" title="Shared under ${esc(e.policy)}">policy</span>` : ""}</td>
+      <td>${esc(e.value)}</td>
+      <td>${esc(e.dataset)}<div class="muted">${esc(e.publisher)} · ${esc(e.issued)} · ${esc(e.licence)}${e.status === "example" ? ' · <b>example</b>' : ""}</div></td></tr>`).join("")}
+    </table>`;
+  if (state.role === "authority" && !state.shared) h += `<div class="placeholder">The road operator's inspections are not used in this view. Turn on "Use operator inspections" to accept the data-space policy.</div>`;
+  box.innerHTML = h;
+}
+
+// ---------- budget ----------
+function drawBudget() {
+  const card = $("budget");
+  card.style.display = state.role === "citizen" ? "none" : "";
+  if (state.role === "citizen") return;
+  const p = plan();
+  $("budgetval").textContent = eur(D.budgets[state.budgetIdx]);
+  const pct = p.risk_before ? Math.round((1 - p.risk_after / p.risk_before) * 100) : 0;
+  $("budgetmetrics").innerHTML = `
+    <div class="metric"><div class="v">${p.red_before} → ${p.red_after}</div><div class="l">assets RED</div></div>
+    <div class="metric"><div class="v">${p.amber_before} → ${p.amber_after}</div><div class="l">assets AMBER</div></div>
+    <div class="metric"><div class="v">−${pct}%</div><div class="l">total risk · ${eur(p.spent)} spent</div></div>`;
+  const byAsset = {};
+  for (const x of p.picks) (byAsset[x.asset_id] ??= []).push(x);
+  let h = Object.keys(byAsset).length ? `<table><tr><th>Asset</th><th>Measures</th><th>Cost</th></tr>${Object.entries(byAsset).map(([id, xs]) =>
+    `<tr><td>${esc(assetsById[id].name)}</td><td>${xs.map(x => esc(x.name)).join(" + ")}</td><td>${eur(xs.reduce((s, x) => s + x.cost, 0))}</td></tr>`).join("")}</table>`
+    : `<p class="muted">Move the slider to fund measures. The planner picks the combination that removes the most risk.</p>`;
+  if (p.unguarded_blasting) h += `<div class="placeholder"><b>Guardrail G4 at work:</b> without it, the optimiser would have chosen "controlled blasting" on ${p.unguarded_blasting} asset(s), because it is cheap and looks effective on paper. ${esc(D.rules.G4)}</div>`;
+  $("budgetbody").innerHTML = h;
+}
+
+// ---------- provenance ----------
+function drawProvenance() {
+  const rr = run();
+  const rows = Object.entries(D.sources).map(([k, s]) => `<tr><td><b>${esc(k)}</b></td><td>${esc(s.dataset)}<div class="muted">${esc(s.publisher)} · ${esc(s.date)}</div></td>
+    <td>${s.status === "example" ? '<span class="example" style="font-size:11px">example</span>' : esc(s.status)}</td><td class="muted">${esc(s.real_candidate)}</td></tr>`).join("");
+  const p = D.policies[0];
+  $("provbody").innerHTML = `
+    <table><tr><th>Layer</th><th>Dataset in use</th><th>Status</th><th>Real source to plug in</th></tr>${rows}</table>
+    <h3>Data-space policy</h3>
+    <p><span class="chip ds">${esc(p.uid)}</span> ${esc(p.assigner)} lets ${esc(p.assignee)} <b>use</b> its ${esc(p.target)} for the purpose "${esc(p.constraint.purpose)}" until ${esc(p.constraint.until)}.
+    Duty: ${esc(p.duty)}. Prohibited: ${esc(p.prohibition)}.</p>
+    <h3>Who sees what</h3><ul class="plain">${Object.values(D.roles).map(r => `<li><b>${esc(r.label)}:</b> ${esc(r.sees)}</li>`).join("")}</ul>
+    <h3>Guardrail rules</h3><ul class="plain">${Object.entries(D.rules).map(([k, v]) => `<li><b>${k}</b> ${esc(v)}</li>`).join("")}</ul>
+    <p class="muted">This view comes from a knowledge graph of ${rr.triples.toLocaleString("en-GB")} triples (build/graph/${esc(rr.graph_file)}), using GeoSPARQL, SOSA, PROV-O and ODRL.</p>`;
+}
+
+function render() { drawMap(); drawAlerts(); drawDetail(); drawBudget(); drawProvenance(); }
+
+// ---------- controls ----------
+$("region").textContent = D.region.name;
+$("scenario").innerHTML = D.scenarios.map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join("");
+$("scenario").value = state.scenario;
+$("role").innerHTML = Object.entries(D.roles).map(([k, r]) => `<option value="${k}">${esc(r.label)}</option>`).join("");
+$("budgetslider").max = D.budgets.length - 1;
+$("budgetslider").value = state.budgetIdx;
+$("scenario").onchange = (e) => { state.scenario = e.target.value; render(); };
+$("role").onchange = (e) => { state.role = e.target.value; $("sharewrap").style.display = state.role === "authority" ? "" : "none"; render(); };
+$("shared").onchange = (e) => { state.shared = e.target.checked; render(); };
+$("budgetslider").oninput = (e) => { state.budgetIdx = +e.target.value; render(); };
+$("showafter").onchange = (e) => { state.showAfter = e.target.checked; render(); };
+render();
+</script>
+</body>
+</html>

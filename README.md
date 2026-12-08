@@ -2,6 +2,26 @@
 
 A starting point for a team hackathon project with people and coding agents, with the [agent-harness](https://github.com/luca-bettermann/agent-harness) skills installed and set up.
 
+## Our project: landslide early-warning triage (Team 1)
+
+The plan is in [docs/Plan proposal.md](docs/Plan%20proposal.md). The first draft of the deliverable runs on **example data** (a synthetic Dolomites-like valley in `data/example/`); every layer has a slot in [config/sources.toml](config/sources.toml) for the real dataset, listed in [docs/Data sources.md](docs/Data%20sources.md).
+
+It needs Python 3.11+. From the repository root:
+
+```
+python -m venv .venv
+.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+$env:PYTHONPATH = "src"            # macOS/Linux: export PYTHONPATH=src
+python -m landslide_triage build   # writes build/dashboard.html and build/graph/*.ttl
+python -m landslide_triage query red_assets --scenario storm
+python -m pytest
+```
+
+Open `build/dashboard.html` in a browser: pick a scenario and a role (authority, road operator, citizen), switch the data-space share of the operator's inspections on and off, click an asset for its evidence, and move the budget slider for the what-if plan. `python -m landslide_triage example-data` regenerates the example CSVs.
+
+To plug in a real layer: set its section in `config/sources.toml` to `status = "real"` with the dataset's details, and fill in the loader marked `# TODO real:` in `src/landslide_triage/sources.py`.
+
 ## How it works
 
 <picture>

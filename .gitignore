@@ -21,3 +21,7 @@ Thumbs.db
 
 # Audio recordings (too large for git)
 *.m4a
+
+# Generated output (rebuild with: python -m landslide_triage build)
+build/
+.pytest_cache/

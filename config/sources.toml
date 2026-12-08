@@ -1,0 +1,74 @@
+# One entry per data layer. `status = "example"` means the synthetic file in
+# data/example/ is used. To plug in a real source: write its loader in
+# src/landslide_triage/sources.py (each loader has a TODO saying how), put the
+# file or endpoint in `path`, and set `status = "real"`.
+# Every field below ends up in the evidence the dashboard shows, so a reader
+# always sees which data a result came from.
+
+[region]
+name = "Example valley (synthetic, Dolomites-like)"
+# Bounding box: lat_min, lon_min, lat_max, lon_max. Replace when ticket 02 picks the real region.
+bbox = [46.22, 11.80, 46.37, 12.00]
+
+[zones]
+status = "example"
+path = "data/example/zones.csv"
+dataset = "Example susceptibility grid, classes 1-5"
+publisher = "Team 1 (synthetic)"
+date = "2026-12-08"
+licence = "CC0"
+real_candidate = "ELSUS v2, European Landslide Susceptibility Map (JRC/ESDAC), or a national map"
+
+[scenarios]
+status = "example"
+path = "data/example/scenarios.csv"
+dataset = "Example 72 h rainfall and dry-spell scenarios"
+publisher = "Team 1 (synthetic)"
+date = "2026-12-08"
+licence = "CC0"
+real_candidate = "Open-Meteo forecast API (next 72 h) and ERA5-Land history (dry days)"
+
+[assets]
+status = "example"
+path = "data/example/assets.csv"
+dataset = "Example roads, bridge, settlements and buildings"
+publisher = "Team 1 (synthetic)"
+date = "2026-12-08"
+licence = "CC0"
+real_candidate = "OpenStreetMap via Overpass API; OSM IDs become the URIs"
+
+[boreholes]
+status = "example"
+path = "data/example/boreholes.csv"
+dataset = "Example borehole records (linked by URL, not copied)"
+publisher = "Team 1 (synthetic)"
+date = "2026-12-08"
+licence = "CC0"
+real_candidate = "National geological survey borehole database (e.g. ISPRA, BGR)"
+
+[landslides]
+status = "example"
+path = "data/example/landslides.csv"
+dataset = "Example landslide inventory 2009-2018"
+publisher = "Team 1 (synthetic)"
+date = "2018-12-31"
+licence = "CC0"
+real_candidate = "IFFI inventory (ISPRA) or NASA Global Landslide Catalog"
+
+[inspections]
+status = "example"
+path = "data/example/inspections.csv"
+dataset = "Road operator inspection reports (sensitive)"
+publisher = "Provincial road operator (mock)"
+date = "2026-11-20"
+licence = "Restricted: shared under policy policy-inspections-safety"
+real_candidate = "Stays a mock during the hackathon"
+
+[measures]
+status = "example"
+path = "data/example/measures.csv"
+dataset = "Example measure catalogue with costs"
+publisher = "Team 1 (synthetic)"
+date = "2026-12-08"
+licence = "CC0"
+real_candidate = "Literature or operator cost tables"

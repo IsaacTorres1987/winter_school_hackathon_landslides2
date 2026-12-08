@@ -1,0 +1,25 @@
+# Evidence behind every triage result: what it was derived from, and where that came from.
+PREFIX lst:  <https://example.org/landslide-triage/def#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dct:  <http://purl.org/dc/terms/>
+
+SELECT ?asset ?class ?kind ?record ?label ?value ?dataset ?publisher ?issued ?licence ?status ?link ?policy
+WHERE {
+  ?result a lst:TriageResult ;
+          lst:forAsset ?asset ;
+          lst:triageClass ?class ;
+          prov:qualifiedDerivation ?d .
+  ?d prov:entity ?record ;
+     lst:kind ?kind ;
+     rdfs:comment ?value .
+  OPTIONAL { ?record rdfs:label ?label }
+  OPTIONAL { ?record rdfs:seeAlso ?link }
+  OPTIONAL { ?record lst:sharedUnder ?policy }
+  OPTIONAL {
+    ?record prov:wasDerivedFrom ?ds .
+    ?ds dct:title ?dataset ; dct:publisher ?publisher ; dct:issued ?issued ;
+        dct:license ?licence ; lst:status ?status .
+  }
+}
+ORDER BY ?asset ?kind
