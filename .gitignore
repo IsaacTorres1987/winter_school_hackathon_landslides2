@@ -8,7 +8,7 @@ docs/personal/*
 .env.*
 
 # Local settings
-**/.obsidian/workspace*.json
+**/.obsidian/
 .claude/settings.local.json
 CLAUDE.local.md
 
