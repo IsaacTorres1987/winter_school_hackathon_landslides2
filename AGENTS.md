@@ -11,7 +11,11 @@ This repository is one team's hackathon project. The team works in it together, 
 
 ## Working together
 
-Pull before you start, push when you finish. One issue, one branch.
+- **Start**: `git pull --rebase` on `main`.
+- **Code** goes through the issue's branch and a pull request (`/implement`, `/close`): one issue, one branch.
+- **Knowledge** goes to `main` through `/promote`.
+- **Rejected push**: `git pull --rebase`, resolve the conflict, push again; never force-push.
+- **Personal notes** stay in `docs/personal/` and never sync.
 
 Secrets stay in your password manager or environment, never in files, issues or commits.
 
@@ -23,4 +27,4 @@ Linear, through its MCP server; a ticket is a Linear issue. See `docs/agents/iss
 
 ### Domain docs
 
-Single-context; the knowledge base is the `docs/` vault. See `docs/agents/domain.md`.
+The knowledge base is the `docs/` vault. See `docs/agents/domain.md`.

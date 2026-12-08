@@ -1,10 +1,10 @@
-<!-- From Matt Pocock's skills 1.3.2 (https://github.com/mattpocock/skills, MIT, see LICENSE-mattpocock-skills): skills/engineering/tdd/SKILL.md, a reference file of `implement` here. Changes: frontmatter removed; the review stage is `verify`, not `code-review`; the pointer to `codebase-design` is dropped, because the harness doesn't ship that skill. -->
+<!-- From Matt Pocock's skills 1.3.2 (https://github.com/mattpocock/skills, MIT, see LICENSE-mattpocock-skills): skills/engineering/tdd/SKILL.md, a reference file of `implement` here. Changes: frontmatter removed; the review stage is `verify`, not `code-review`; the pointer to `codebase-design` is dropped, because the harness doesn't ship that skill; the domain language comes from the knowledge base, not `GLOSSARY.md` and ADRs. -->
 
 # Test-Driven Development
 
 TDD is the red → green loop. This file is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle: consult them before and during the loop, not after.
 
-When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
+When exploring the codebase, read the knowledge base pages on the topic (`docs/agents/domain.md`) so test names and interface vocabulary match the project's domain language, and respect the decisions recorded there.
 
 ## What a good test is
 

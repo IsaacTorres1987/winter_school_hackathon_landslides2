@@ -25,10 +25,10 @@ The [agent-harness README](https://github.com/luca-bettermann/agent-harness#read
 ## Start
 
 1. Click **Use this template** and create your team's repository. It can be private.
-2. Clone it, and open it in your coding agent.
+2. Clone it, run `git config pull.rebase true` in it once, so pulls keep the history a straight line, and open it in your coding agent.
 3. Connect Linear: add its MCP server to your agent (Claude Code: `claude mcp add --transport http linear-server https://mcp.linear.app/mcp`, then sign in through `/mcp`).
 4. Put your Linear team identifier into `docs/agents/issue-tracker.md`, or tell your agent: "Our Linear team is ABC." The identifier is the prefix in issue IDs like ABC-12, not a secret; access goes through each person's own sign-in.
-5. Open `docs/` in [Obsidian](https://obsidian.md) and write your mission or project at the top of `docs/index.md`.
+5. Open `docs/` in [Obsidian](https://obsidian.md) and write your mission or project at the top of `docs/index.md`. Optional: the community plugin [Obsidian Git](https://github.com/Vinzent03/obsidian-git) pulls when the vault opens, so you read the team's latest pages.
 6. Start with `/plan`.
 
 ## What is inside

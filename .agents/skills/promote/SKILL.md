@@ -19,7 +19,7 @@ Read `docs/agents/issue-tracker.md` for the tracker and `docs/agents/domain.md` 
 
    Often nothing of a ticket lasts; then it is only retired. Related items from several tickets go onto one page.
 2. **Find its home.** Search the knowledge base for a page on the topic and extend it; create a new page only when none fits.
-3. **Write it short**: what is true, why, and a link to the commit or result that shows it (the ticket is retired next). Link related pages with `[[wikilinks]]`.
+3. **Write it short**: what is true, why, and a link to the commit or result that shows it (the ticket is retired next). A decision goes into the page's **Decisions** section, with its reason and the options it ruled out. Link related pages with `[[wikilinks]]`.
 4. **Index a new page** in the knowledge base's index with one line. Create the index if it doesn't exist yet.
 5. **Retire** every ticket you went through, as the tracker file describes, and delete the personal notes you used.
 6. **Commit and push** to the main branch; where it is protected, open a pull request.

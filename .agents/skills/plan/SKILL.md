@@ -9,6 +9,7 @@ disable-model-invocation: true
 - every ticket gets acceptance criteria that `verify` can check, also shown in the quiz, because `verify` and `close` work from them;
 - no `ready-for-agent` label, because the harness ships no `triage` skill;
 - the setup skill is `/setup-agent-harness`;
+- tickets use the knowledge base's terms and decisions, where Matt's use `GLOSSARY.md` and ADRs;
 - the principles are loaded first. -->
 
 # Plan
@@ -45,7 +46,7 @@ The session is done when the frontier is empty: every branch of the design tree 
 
 ## 2. Cut the work into tickets
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-agent-harness`.
+The issue tracker should have been provided to you. If not, tell the user to run `/setup-agent-harness`.
 
 
 ### 2.1 Gather context
@@ -54,7 +55,7 @@ Work from whatever is already in the conversation context. If the user passes a 
 
 ### 2.2 Explore the codebase (optional)
 
-If you have not already explored the codebase, do so to understand the current state of the code. Ticket titles and descriptions should use the project's domain glossary vocabulary, and respect ADRs in the area you're touching.
+If you have not already explored the codebase, do so to understand the current state of the code. Ticket titles and descriptions should use the knowledge base's terms, and respect the decisions on its pages in the area you're touching (`docs/agents/domain.md`).
 
 Look for opportunities to prefactor the code to make the implementation easier. "Make the change easy, then make the easy change."
 
@@ -112,8 +113,6 @@ Do NOT close or modify any parent issue.
 **What to build:** the end-to-end behaviour this ticket makes work, from the user's perspective, not a layer-by-layer implementation list.
 
 **Blocked by:** the numbers/titles of the tickets that gate this one, or "None (can start immediately)".
-
-**Status:** ready-for-agent
 
 - [ ] Acceptance criterion 1
 - [ ] Acceptance criterion 2

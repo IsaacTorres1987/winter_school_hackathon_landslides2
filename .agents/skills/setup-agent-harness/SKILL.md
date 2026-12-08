@@ -1,12 +1,12 @@
 ---
 name: setup-agent-harness
-description: "Configure this repo for the agent harness: set up its issue tracker, triage label vocabulary, domain doc layout and knowledge base. Run once per repo before first use of the other skills."
+description: "Configure this repo for the agent harness: set up its issue tracker, triage label vocabulary and knowledge base. Run once per repo before first use of the other skills."
 disable-model-invocation: true
 ---
 
 <!-- Built from Matt Pocock's skills 1.3.2 (https://github.com/mattpocock/skills, MIT, see LICENSE-mattpocock-skills): skills/engineering/setup-matt-pocock-skills, unchanged except:
 - the name, and the skills it configures;
-- Section C also records the knowledge base (where it lives, its index, the personal-notes folder), because `plan`, `verify` and `promote` read and write it;
+- Section C records the knowledge base (where it lives, its index, the personal-notes folder) in place of the `GLOSSARY.md` and ADR layout, because `promote` writes terms and decisions onto its pages and `plan`, `implement` and `verify` read them there (principle: one source of truth);
 - Section D adds `verify/` and the personal-notes folder to `.gitignore`, because `verify` and `promote` create them;
 - each issue-tracker template gains "Agent harness operations": start, log entry, tick a criterion, find closed tickets not yet promoted, retire. `implement`, `verify`, `close` and `promote` use them. -->
 
@@ -16,8 +16,7 @@ Scaffold the per-repo configuration that the engineering skills assume:
 
 - **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
 - **Triage labels**: the strings used for the five canonical triage roles
-- **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
-- **Knowledge base**: where the team's lasting knowledge lives, its index, and the folder for personal notes
+- **Knowledge base**: where the team's lasting knowledge lives (results, decisions, sources), its index, and the folder for personal notes
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
@@ -29,20 +28,17 @@ Look at the current repo to understand its starting state. Read whatever exists;
 
 - `git remote -v` and `.git/config`: is this a GitHub repo? Which one?
 - `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
-- `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. If a legacy file exists, offer to `git mv` it to its `GLOSSARY` name and rewrite those names in `docs/agents/domain.md`.
-- `docs/adr/` and any `src/*/docs/adr/` directories
 - `docs/agents/`: does this skill's prior output already exist?
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
-- A knowledge base: a `docs/` folder, an Obsidian vault (a folder holding `.obsidian/`), an index page in either
+- A knowledge base: a `docs/` folder, an Obsidian vault (a folder holding `.obsidian/`), an index page in either; a `GLOSSARY.md` or `docs/adr/` already there belongs to it
 - `.gitignore`: are `verify/` and a personal-notes folder already ignored?
 - Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
-- Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. These are present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
 
 ### 2. Present findings and ask
 
 Summarise what's present and what's missing. Then take the sections in order. One section, one answer, then the next.
 
-Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's no monorepo).
+Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed).
 
 **Section A: Issue tracker.**
 
@@ -67,11 +63,7 @@ If it is installed, ask exactly one question:
 
 The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On **yes**, write them as-is. Only if the user says no, usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`), collect the overrides so `triage` applies existing labels instead of creating duplicates.
 
-**Section C: Domain docs.** Default to **single-context** (one `GLOSSARY.md` + `docs/adr/` at the repo root). This fits almost every repo; write it without asking.
-
-Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found monorepo signals. Then confirm which layout they want.
-
-Then ask where the **knowledge base** lives:
+**Section C: Knowledge base.** Ask where it lives:
 
 > Explainer: The knowledge base holds what the team learns that lasts: results, decisions and sources. `promote` moves it there from finished tickets; `plan` and `verify` read it. It is a folder of Markdown pages with an index page, and opens as an [Obsidian](https://obsidian.md) vault.
 
@@ -115,7 +107,7 @@ The block:
 
 ### Domain docs
 
-[one-line summary of layout: "single-context" or "multi-context", and where the knowledge base lives]. See `docs/agents/domain.md`.
+[one-line summary of where the knowledge base lives]. See `docs/agents/domain.md`.
 ```
 
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
@@ -128,7 +120,7 @@ Then write the docs files using the seed templates in this skill folder as a sta
 - [issue-tracker-gitlab.md](./issue-tracker-gitlab.md): GitLab issue tracker
 - [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
 - [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
-- [domain.md](./domain.md): domain doc consumer rules + layout, and the knowledge base
+- [domain.md](./domain.md): the knowledge base and how the skills read it
 
 For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
 

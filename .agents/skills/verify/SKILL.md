@@ -9,7 +9,7 @@ description: "Check work against its ticket, every acceptance criterion and the 
 
 An agent sees what its work does only when it looks. Verify checks work against its ticket, the same way at two moments: in every iteration, by whoever does the work; and on the pull request, by whoever reviews it, or by an agent they start. Verify reports; merging belongs to `close`.
 
-The input is the ticket: inside `implement`, the ticket being worked on; on a pull request, the ticket it names. If none is named, ask. Read it as `docs/agents/issue-tracker.md` describes. Everything you generate to look at goes to `verify/<ticket>/` (gitignored), for example `verify/12/moment.png`.
+The input is the ticket: inside `implement`, the ticket being worked on; on a pull request, the ticket it names. If none is named, ask. Read it as `docs/agents/issue-tracker.md` describes. Everything you generate to look at goes to `verify/<ticket>/` (gitignored), named by the ticket's ID exactly as the tracker writes it, for example `verify/DEV-12/moment.png` or `verify/12/moment.png`.
 
 1. **Criteria.** Give each acceptance criterion its agreed check (the **Checks** log entry), building any that is missing:
    - a **test**, with the project's own test runner, beside the code;
@@ -18,7 +18,7 @@ The input is the ticket: inside `implement`, the ticket being worked on; on a pu
 
    A new check must fail when the criterion fails: where you can, run it once without the change and see it go red.
 2. **Run every check**, open every image in `verify/<ticket>/` the change touched, and read logs and error output in full.
-3. **Standards.** Read the diff since the branch left the main branch: does it follow the repo's documented standards (`AGENTS.md` or `CLAUDE.md`, `CODING_STANDARDS.md` if it exists, and the knowledge base `docs/agents/domain.md` names), and does everything in it belong to the ticket? Work outside the ticket is noted for the user.
+3. **Standards.** Read the diff since the branch left the main branch: does it follow the repo's documented standards (`AGENTS.md` or `CLAUDE.md`, `CODING_STANDARDS.md` if it exists, the knowledge base `docs/agents/domain.md` names, and for tests the rules in the `implement` skill's `tdd.md`), and does everything in it belong to the ticket? Work outside the ticket is noted for the user.
 4. **Fix and repeat** while doing the work, until every check passes. On a pull request, list what fails instead.
 5. **Report.** While doing the work, report each run to the user; when the verdict is ready to merge, and on a pull request, post a **Verify** log entry on the ticket: each criterion with its check and result, the standards findings, one line naming what was not checked, and a verdict: **ready to merge** or **changes needed**.
 
