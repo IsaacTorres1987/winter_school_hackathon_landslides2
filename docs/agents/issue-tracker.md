@@ -22,7 +22,7 @@ Read the file at the referenced path. The user will normally pass the path or th
 
 Used by `implement`, `verify`, `close` and `promote`.
 
-- **Start**: set `Status: in-progress`. The ticket's branch is `<feature-slug>-<NN>`, which also names its folder `verify/<feature-slug>-<NN>/`.
+- **Start**: on the main branch, set `Status: in-progress` and an `Assignee:` line with your name, then commit and push, so the team sees the claim before work begins. Then create the ticket's branch `<feature-slug>-<NN>`, which also names its folder `verify/<feature-slug>-<NN>/`.
 - **Log entry**: append under `## Comments`, starting with its kind in bold: **Checks**, **Verify** or **Outcome**.
 - **Tick a criterion**: change its `- [ ]` to `- [x]` with the link to its proof.
 - **Close**: set `Status: done`.
