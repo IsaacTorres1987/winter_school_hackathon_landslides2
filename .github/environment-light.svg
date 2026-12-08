@@ -44,6 +44,6 @@
           <text x="620" y="218" text-anchor="middle" font-size="12.5" font-weight="500">implement</text>
           <text x="620" y="276" text-anchor="middle" font-size="12.5" font-weight="500">close</text>
 
-          <text x="40" y="318" font-size="11.5" fill="#5a6778">Solid boxes persist; Tasks is transient: what lasts is promoted, the rest is removed. Sand marks the two loops.</text>
+          <text x="40" y="318" font-size="11.5" fill="#5a6778">Solid boxes persist; Tasks is transient: what lasts is promoted, the ticket is retired. Sand marks the two loops.</text>
         </g>
       </svg>

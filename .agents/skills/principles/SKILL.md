@@ -23,4 +23,4 @@ Work starts from a ticket with acceptance criteria, written by `scope`. Each cri
 
 ## Work is transient, knowledge persists
 
-Everything created while working (branches, `verify/<ticket>/` output, personal notes, the ticket itself) names its ticket and ends with it. What lasts is moved into the knowledge base by `promote` before its source goes; merged code stays in Git.
+Everything created while working (branches, `verify/<ticket>/` output, personal notes) names its ticket and is removed when the work ends. The ticket itself is retired: `promote` moves what lasts into the knowledge base, and after that no one works from the ticket again and no page links to it. The tracker keeps it as a record, the way Git keeps deleted files; merged code stays in Git.
