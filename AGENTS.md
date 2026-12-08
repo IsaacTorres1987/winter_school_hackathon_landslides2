@@ -11,9 +11,10 @@ This repository is one team's hackathon project. The team works in it together, 
 
 ## Working together
 
-- **Start**: `git pull --rebase` on `main`.
+- **Start** every session with `git pull --rebase` on `main`, before you read or change any file.
 - **Code** goes through the issue's branch and a pull request (`/implement`, `/close`): one issue, one branch.
 - **Knowledge** goes to `main` through `/promote`.
+- **Instructions** (`AGENTS.md`, `.agents/skills/`, `docs/agents/`) go to `main` directly: commit and push each change right away, so every teammate's agent runs on the same rules.
 - **Rejected push**: `git pull --rebase`, resolve the conflict, push again; never force-push.
 - **Personal notes** stay in `docs/personal/` and never sync.
 
