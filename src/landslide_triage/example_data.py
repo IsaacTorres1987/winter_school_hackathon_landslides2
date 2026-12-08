@@ -1,7 +1,8 @@
 """Generate the synthetic example data set in data/example/.
 
-Everything here is invented for the first draft: a Dolomites-like valley,
-46.22-46.37 N, 11.80-12.00 E. Each real source replaces one file (see
+Everything here is invented for the first draft: the pilot valley for the
+asset triage (level 2), Dolomites-like, 46.22-46.37 N, 11.80-12.00 E, and the
+Europe-wide screening grid (level 1, see example_europe.py). Each real source replaces one file (see
 config/sources.toml and docs/Data sources.md). Run:
 
     python -m landslide_triage example-data
@@ -167,8 +168,11 @@ def measures() -> list[dict]:
 
 
 def write_all(folder: Path) -> list[Path]:
+    from . import example_europe
+
     folder.mkdir(parents=True, exist_ok=True)
-    tables = {"zones.csv": zones(), "scenarios.csv": scenario_rows(), "assets.csv": assets(),
+    grid = example_europe.cells()
+    tables = {"europe_cells.csv": grid, "europe_rain.csv": example_europe.rain_rows(SCENARIOS, grid), "zones.csv": zones(), "scenarios.csv": scenario_rows(), "assets.csv": assets(),
               "boreholes.csv": boreholes(), "landslides.csv": landslides(), "inspections.csv": inspections(),
               "measures.csv": measures()}
     written = []

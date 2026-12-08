@@ -17,6 +17,7 @@ from rdflib import BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import DCTERMS, PROV, RDF, RDFS, XSD
 
 from .policies import POLICIES
+from .screening import CellResult
 from .sources import DataBundle
 from .triage import TODAY, TriageResult
 
@@ -43,7 +44,14 @@ def evidence_uri(layer: str, record_id: str, scenario_id: str) -> URIRef:
     return ID[f"{layer}/{record_id}"]
 
 
-def build_graph(data: DataBundle, scenario_id: str, results: list[TriageResult], shared: bool) -> Graph:
+EUROPE_LAYERS = ("europe_cells", "europe_rain")
+
+
+def build_graph(data: DataBundle, scenario_id: str, results: list[TriageResult], shared: bool,
+                screening: list[CellResult] | None = None) -> Graph:
+    """The graph of one scenario. With `screening`, level 1 is added: every
+    non-GREEN Europe cell with its result, and the pilot cell linked to the
+    assets it contains (geo:sfContains), which is where level 2 starts."""
     g = Graph()
     for prefix, ns in (("lst", LST), ("id", ID), ("geo", GEO), ("sosa", SOSA), ("odrl", ODRL), ("prov", PROV), ("dct", DCTERMS)):
         g.bind(prefix, ns)
@@ -145,8 +153,9 @@ def build_graph(data: DataBundle, scenario_id: str, results: list[TriageResult],
     g.add((act, PROV.endedAtTime, Literal(f"{TODAY.isoformat()}T20:00:00", datatype=XSD.dateTime)))
     g.add((act, LST.method, Literal("Rule-based triage v0.1 (placeholder thresholds)")))
     for layer in data.sources:
-        if layer != "inspections" or shared:
-            g.add((act, PROV.used, ID[f"dataset/{layer}"]))
+        if layer in EUROPE_LAYERS or (layer == "inspections" and not shared):
+            continue
+        g.add((act, PROV.used, ID[f"dataset/{layer}"]))
 
     for r in results:
         n = ID[f"results/{scenario_id}/{r.asset_id}"]
@@ -166,7 +175,42 @@ def build_graph(data: DataBundle, scenario_id: str, results: list[TriageResult],
             g.add((q, PROV.entity, src))
             g.add((q, LST.kind, Literal(ev.kind)))
             g.add((q, RDFS.comment, Literal(ev.value)))
+    if screening:
+        _add_screening(g, data, scenario_id, screening)
     return g
+
+
+def _add_screening(g: Graph, data: DataBundle, scenario_id: str, screening: list[CellResult]) -> None:
+    act = ID[f"activity/screening/{scenario_id}"]
+    g.add((act, RDF.type, PROV.Activity))
+    g.add((act, LST.method, Literal("Europe screening v0.1: zone hazard on mean susceptibility x log population")))
+    for layer in EUROPE_LAYERS:
+        g.add((act, PROV.used, ID[f"dataset/{layer}"]))
+    cells = {c["cell_id"]: c for c in data.europe_cells}
+    for r in screening:
+        if r.triage_class == "GREEN" and not r.has_pilot:
+            continue
+        c = cells[r.cell_id]
+        n = ID[f"cells/{r.cell_id}"]
+        g.add((n, RDF.type, LST.ScreeningCell))
+        g.add((n, RDFS.label, Literal(f"Cell {r.cell_id} ({c['near']})")))
+        g.add((n, LST.meanSusceptibility, Literal(c["susceptibility"], datatype=XSD.decimal)))
+        g.add((n, LST.population, Literal(c["population"], datatype=XSD.integer)))
+        g.add((n, PROV.wasDerivedFrom, ID["dataset/europe_cells"]))
+        a, b, cc, d = c["lon_min"], c["lat_min"], c["lon_max"], c["lat_max"]
+        _wkt(g, n, f"POLYGON(({a} {b}, {cc} {b}, {cc} {d}, {a} {d}, {a} {b}))")
+        res = ID[f"screening/{scenario_id}/{r.cell_id}"]
+        g.add((res, RDF.type, LST.ScreeningResult))
+        g.add((res, LST.forCell, n))
+        g.add((res, LST.triageClass, Literal(r.triage_class)))
+        g.add((res, LST.hazard, Literal(r.hazard, datatype=XSD.decimal)))
+        g.add((res, LST.risk, Literal(r.risk, datatype=XSD.decimal)))
+        g.add((res, LST.rain72hMm, Literal(r.rain_72h_mm, datatype=XSD.decimal)))
+        g.add((res, PROV.wasGeneratedBy, act))
+        if r.has_pilot:
+            g.add((n, LST.hasPilot, Literal(data.pilot["name"])))
+            for asset in data.assets:
+                g.add((n, GEO.sfContains, ID[f"assets/{asset['asset_id']}"]))
 
 
 def run_query(g: Graph, name: str, **bindings) -> list[dict]:

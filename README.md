@@ -4,7 +4,7 @@ A starting point for a team hackathon project with people and coding agents, wit
 
 ## Our project: landslide early-warning triage (Team 1)
 
-The plan is in [docs/Plan proposal.md](docs/Plan%20proposal.md). The first draft of the deliverable runs on **example data** (a synthetic Dolomites-like valley in `data/example/`); every layer has a slot in [config/sources.toml](config/sources.toml) for the real dataset, listed in [docs/Data sources.md](docs/Data%20sources.md).
+The plan is in [docs/Plan proposal.md](docs/Plan%20proposal.md). The region is **Europe**, in two levels: a Europe-wide screening on a 0.5° grid says where to look, and the asset triage in a pilot valley says what to do there. The first draft runs on **example data** (a synthetic Europe grid and a Dolomites-like pilot valley in `data/example/`); every layer has a slot in [config/sources.toml](config/sources.toml) for the real dataset, listed in [docs/Data sources.md](docs/Data%20sources.md).
 
 It needs Python 3.11+. From the repository root:
 
@@ -15,10 +15,11 @@ pip install -r requirements.txt
 $env:PYTHONPATH = "src"            # macOS/Linux: export PYTHONPATH=src
 python -m landslide_triage build   # writes build/dashboard.html and build/graph/*.ttl
 python -m landslide_triage query red_assets --scenario storm
+python -m landslide_triage query europe_hotspots --scenario storm
 python -m pytest
 ```
 
-Open `build/dashboard.html` in a browser: pick a scenario and a role (authority, road operator, citizen), switch the data-space share of the operator's inspections on and off, click an asset for its evidence, and move the budget slider for the what-if plan. `python -m landslide_triage example-data` regenerates the example CSVs.
+Open `build/dashboard.html` in a browser (or serve it: `python -m http.server 8791 --directory build`). Start on the Europe map, click the framed pilot cell to drill down, pick a scenario and a role (authority, road operator, citizen), switch the data-space share of the operator's inspections on and off, click an asset for its evidence, and move the budget slider for the what-if plan. `python -m landslide_triage example-data` regenerates the example CSVs.
 
 To plug in a real layer: set its section in `config/sources.toml` to `status = "real"` with the dataset's details, and fill in the loader marked `# TODO real:` in `src/landslide_triage/sources.py`.
 

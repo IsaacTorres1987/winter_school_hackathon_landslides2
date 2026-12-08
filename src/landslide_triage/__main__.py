@@ -21,7 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("example-data", help="regenerate data/example/")
     sub.add_parser("build", help="write build/dashboard.html")
     q = sub.add_parser("query", help="run a SPARQL query file")
-    q.add_argument("name", help="file name in queries/ without .rq, e.g. red_assets")
+    q.add_argument("name", help="file name in queries/ without .rq, e.g. red_assets or europe_hotspots")
     q.add_argument("--scenario", default="drought_storm")
     q.add_argument("--open-only", action="store_true", help="without the shared inspections")
     args = p.parse_args(argv)
@@ -36,11 +36,13 @@ def main(argv: list[str] | None = None) -> int:
         print("wrote", target.relative_to(ROOT), "and build/graph/*.ttl")
     else:
         from .graph import build_graph, run_query
+        from .screening import screen
         from .sources import load_all
         from .triage import triage
         data = load_all()
         shared = not args.open_only
-        g = build_graph(data, args.scenario, triage(data, args.scenario, shared), shared)
+        g = build_graph(data, args.scenario, triage(data, args.scenario, shared), shared,
+                        screening=screen(data, args.scenario))
         rows = run_query(g, args.name)
         for row in rows:
             print(" | ".join(f"{k}={v}" for k, v in row.items()))

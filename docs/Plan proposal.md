@@ -25,15 +25,17 @@ Every recommendation is **traceable** to the data behind it, through Linked Data
 | Guardrails | Rules that block absurd or unsafe proposals | Mentor suggestion: "throwing a bomb at the slope is not a solution" |
 | Data space | Only where it is justified: sensitive inspection and building data stays at the source, under usage policies. Role-based views for authority, road operator and citizen | Team agreed not to add a data space "just to have one" |
 | Workflow | One person drives the code. Domain people feed data and links. Everyone comments on a continuously updated HTML page | Proposed in the brainstorm; matches the template tutorial |
-| Scope | One hazard, one demo region; other regions, other hazards and a business model go in the pitch as "next version" | Three days only |
+| Scope | One hazard; Europe screened at level 1, one pilot valley triaged at level 2; other hazards and a business model go in the pitch as "next version" | Three days only |
+| Region (ticket 02, decided 8 Dec evening) | **Europe**, in two levels: a Europe-wide screening on a 0.5° grid says *where to look*; the asset triage in a pilot valley says *what to do there* | The key sources (ELSUS v2, Open-Meteo, ERA5-Land, OSM, EGDI boreholes) cover all of Europe, so the same pipeline scales from the pilot to any hotspot |
 
 ## 3. Still open, and the default this draft assumes
 
 | Open point | Default in the first draft | How to settle it |
 | --- | --- | --- |
-| Demo region | A **synthetic example valley** (Dolomites-like, 46.2–46.4 N, 11.8–12.0 E) | Pick the real region where data is best (Italy has the IFFI inventory; ELSUS covers Europe) |
+| Pilot valley (level 2) | A **synthetic valley** (Dolomites-like, 46.2–46.4 N, 11.8–12.0 E) in the Europe cell E011.5N46.0 | Pick a real Alpine valley with OSM roads and IFFI or national inventory records; Italy's IFFI is the richest inventory |
+| Europe grid (level 1) | **Synthetic**: hand-drawn coastline, mountain ranges as smooth blobs, cities as points, a storm over the Eastern Alps | Ticket 03 (ELSUS v2 per cell, GHSL population per cell) and ticket 05 (Open-Meteo per cell centre) |
 | Real data sources | Example CSVs in `data/example/`, with a slot per real source in `config/sources.toml` | Domain people check the candidates in [[Data sources]] |
-| Trigger thresholds | 72 h rain over 100 mm counts as a strong trigger; more than 30 dry days amplifies it (soil cracking) | Replace with thresholds from literature for the chosen region |
+| Trigger thresholds | 72 h rain of 150 mm counts as a full trigger; more than 30 dry days amplifies it (soil cracking) | Replace with thresholds from literature for the chosen region |
 | 3D view on click | Not in the first draft | Add if time allows; otherwise the pitch shows a mock-up |
 | Business model | Pitch slide only | Pitch person |
 
@@ -49,8 +51,11 @@ Every recommendation is **traceable** to the data behind it, through Linked Data
 4. **Guardrails** (`guardrails.py`): rules decide which measures are allowed for which asset and situation. For example: evacuation only for settlements with people and a Red status; no construction work on a slope during an active storm; blasting is never allowed near people.
 5. **What-if** (`whatif.py`): given a budget, pick the allowed measures with the most risk reduction per euro.
 6. **Data-space mock** (`policies.py`): an ODRL-style policy per data product. The road operator shares inspections with the authority for the purpose "safety triage" only. Each role (authority, road operator, citizen) sees a different view. Using the shared inspections visibly changes the triage, which is the argument for the data space.
-7. **Dashboard** (`dashboard.py`): one self-contained HTML file.
-   - The map, alerts, evidence panel, scenario switch, role switch and budget slider.
+7. **Europe screening** (`screening.py`, level 1): the same hazard formula on each 0.5° land cell (mean susceptibility × rain trigger), with exposure from the people in the cell. It ranks hotspot cells. In the graph, each non-green cell is an `lst:ScreeningCell` with a GeoSPARQL polygon, and the pilot cell is linked to its assets with `geo:sfContains`; the hotspot list on screen comes from `queries/europe_hotspots.rq`.
+8. **Dashboard** (`dashboard.py`): one self-contained HTML file.
+   - Level 1: the Europe map and the hotspot list; click the framed pilot cell to drill down.
+   - Level 2: the valley map, alerts, evidence panel, data-space switch and budget slider.
+   - Scenario and role switches work on both levels.
    - It needs no internet, so it works offline and as a commentable page.
 
 ## 5. Proposed tickets (input for `/scope`)
@@ -58,12 +63,13 @@ Every recommendation is **traceable** to the data behind it, through Linked Data
 | # | Ticket | Blocked by | Done when |
 | --- | --- | --- | --- |
 | 01 | Walking skeleton: example data → graph → triage → HTML | none | **Done in this draft**: `python -m landslide_triage build` writes the dashboard; tests pass |
-| 02 | Choose the real demo region | 01 | Region named in this page with a reason, with a bounding box in `config/sources.toml` |
-| 03 | Real susceptibility layer (ELSUS or national) | 02 | Zones in the dashboard come from the real raster; source and date are shown in the evidence |
+| 02 | Choose the real demo region | 01 | **Done**: Europe in two levels (see section 2); bounding box, grid and pilot cell in `config/sources.toml` |
+| 03 | Real susceptibility layer (ELSUS v2) | 02 | Europe cells carry the ELSUS mean per cell, and the pilot zones the ELSUS classes; source and date are shown in the evidence |
 | 04 | Real landslide inventory (IFFI / NASA catalogue) | 02 | Past events within 1 km appear as evidence with a link to the record |
-| 05 | Real rainfall: forecast (Open-Meteo) and recent history | 02 | Scenario "live" uses the forecast for the next 72 h; the timestamp is visible |
-| 06 | Real assets: roads, bridges, buildings (OpenStreetMap) | 02 | Assets in the region load from OSM with their OSM IDs as URIs |
-| 07 | Borehole links | 02 | At least five boreholes are linked by URL, and soil type changes the score |
+| 05 | Real rainfall: forecast (Open-Meteo) and recent history | 02 | Scenario "live" uses the forecast for the next 72 h at every Europe cell centre and pilot zone; the timestamp is visible |
+| 06 | Real assets: roads, bridges, buildings (OpenStreetMap) | 02 | Assets in the pilot valley load from OSM with their OSM IDs as URIs; the same loader works for any hotspot cell's bbox |
+| 07 | Borehole links | 02 | At least five boreholes in the pilot valley are linked by URL (EGDI index or national survey), and soil type changes the score |
+| 12 | Real exposure for the Europe grid (GHSL population) | 02 | Population per cell comes from GHSL; the exposure formula is documented |
 | 08 | Calibrate thresholds from literature | 03, 05 | Thresholds and their sources are on a page in `docs/` |
 | 09 | Data-space story: policies, roles, provenance log | 01 | Role switch, policy panel and the "with / without shared inspections" comparison checked by a person |
 | 10 | Pitch and demo script | 09 | 5-minute script; the demo runs from a clean clone |
@@ -73,9 +79,9 @@ Tickets 03–07 can run in parallel once 02 is decided, each as a sub-agent on i
 
 ## 6. Timeline
 
-- **Tue evening (done):** the brainstorm, this plan, and the walking skeleton with example data.
+- **Tue evening (done):** the brainstorm, this plan, the walking skeleton with example data, and the region (ticket 02: Europe, two levels).
 - **Wed morning:**
-  - Decide the region (ticket 02). Domain people check the data sources.
+  - Pick the real pilot valley. Domain people check the data sources.
   - Driver runs `/scope` on this plan to confirm the tickets.
 - **Wed afternoon:** tickets 03–07 in parallel, then 08 and 09.
 - **Thu, until 11:00:** integrate, freeze features, rehearse.
@@ -86,12 +92,14 @@ Tickets 03–07 can run in parallel once 02 is decided, each as a sub-agent on i
 1. **Hazard:** a storm after a drought. Which roads close, and who has to move?
 2. **Gap:** susceptibility maps are static and the data is scattered.
 3. **Demo:**
+   - Start on the Europe map in the storm scenario: the hotspots light up over the Eastern Alps.
+   - Click the pilot cell to drill down into the valley.
    - Switch the scenario and watch the triage change.
    - Click a Red asset to see the evidence and where it came from.
    - Switch roles.
    - Move the budget slider.
 4. **Why Linked Data and data spaces:** provenance, links instead of copies, and policies on sensitive data.
-5. **Next version:** other regions, other Earth hazards, land value and insurance, planning of new developments.
+5. **Next version:** asset triage for every hotspot cell, not just the pilot; other Earth hazards; land value and insurance, planning of new developments.
 
 ## Decisions
 

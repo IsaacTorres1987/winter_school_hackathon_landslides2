@@ -38,6 +38,9 @@ class SourceInfo:
 class DataBundle:
     region: dict
     sources: dict[str, SourceInfo]
+    pilot: dict = field(default_factory=dict)
+    europe_cells: list[dict] = field(default_factory=list)
+    europe_rain: list[dict] = field(default_factory=list)
     zones: list[dict] = field(default_factory=list)
     scenarios: list[dict] = field(default_factory=list)
     assets: list[dict] = field(default_factory=list)
@@ -47,11 +50,12 @@ class DataBundle:
     measures: list[dict] = field(default_factory=list)
 
 
-def read_config(path: Path = CONFIG) -> tuple[dict, dict[str, SourceInfo]]:
+def read_config(path: Path = CONFIG) -> tuple[dict, dict, dict[str, SourceInfo]]:
     cfg = tomllib.loads(path.read_text(encoding="utf-8"))
     region = cfg.pop("region")
+    pilot = cfg.pop("pilot")
     sources = {k: SourceInfo(layer=k, **v) for k, v in cfg.items()}
-    return region, sources
+    return region, pilot, sources
 
 
 def _csv(info: SourceInfo, root: Path) -> list[dict]:
@@ -65,6 +69,20 @@ def _num(rows: list[dict], *names: str, kind=float) -> list[dict]:
             if r.get(n, "") != "":
                 r[n] = kind(r[n])
     return rows
+
+
+def load_europe_cells(info: SourceInfo, root: Path) -> list[dict]:
+    # TODO real: average the ELSUS v2 raster (classes 1-5) over each 0.5 degree
+    # land cell, and sum the GHSL population grid over the same cell.
+    rows = _num(_csv(info, root), "lat_min", "lat_max", "lon_min", "lon_max", "susceptibility")
+    return _num(rows, "population", kind=int)
+
+
+def load_europe_rain(info: SourceInfo, root: Path) -> list[dict]:
+    # TODO real: one Open-Meteo request per batch of cell centres (the API takes
+    # many coordinates at once): sum hourly precipitation over the next 72 h;
+    # dry days from ERA5-Land daily totals below 1 mm.
+    return _num(_csv(info, root), "rain_72h_mm", "dry_days")
 
 
 def load_zones(info: SourceInfo, root: Path) -> list[dict]:
@@ -115,13 +133,13 @@ def load_measures(info: SourceInfo, root: Path) -> list[dict]:
     return rows
 
 
-LOADERS = {"zones": load_zones, "scenarios": load_scenarios, "assets": load_assets, "boreholes": load_boreholes,
+LOADERS = {"europe_cells": load_europe_cells, "europe_rain": load_europe_rain, "zones": load_zones, "scenarios": load_scenarios, "assets": load_assets, "boreholes": load_boreholes,
            "landslides": load_landslides, "inspections": load_inspections, "measures": load_measures}
 
 
 def load_all(root: Path = ROOT, config: Path | None = None) -> DataBundle:
-    region, sources = read_config(config or root / "config" / "sources.toml")
-    bundle = DataBundle(region=region, sources=sources)
+    region, pilot, sources = read_config(config or root / "config" / "sources.toml")
+    bundle = DataBundle(region=region, sources=sources, pilot=pilot)
     for layer, loader in LOADERS.items():
         setattr(bundle, layer, loader(sources[layer], root))
     return bundle

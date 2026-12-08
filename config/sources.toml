@@ -5,10 +5,42 @@
 # Every field below ends up in the evidence the dashboard shows, so a reader
 # always sees which data a result came from.
 
+# Ticket 02, decided 8 Dec: the region is Europe, in two levels.
+# Level 1 screens all of Europe on a 0.5 degree grid (where to look).
+# Level 2 triages the assets in one pilot valley (what to do there).
 [region]
-name = "Example valley (synthetic, Dolomites-like)"
-# Bounding box: lat_min, lon_min, lat_max, lon_max. Replace when ticket 02 picks the real region.
+name = "Europe"
+# Bounding box: lat_min, lon_min, lat_max, lon_max.
+bbox = [35.0, -11.0, 71.5, 32.0]
+grid_step_deg = 0.5
+pilot_cell = "E011.5N46.0"
+
+[pilot]
+name = "Pilot valley (synthetic, Dolomites-like)"
+# Inside the pilot cell. Replace with a real valley once its OSM assets are loaded (ticket 06).
 bbox = [46.22, 11.80, 46.37, 12.00]
+
+# ---- Level 1: Europe screening -------------------------------------------
+
+[europe_cells]
+status = "example"
+path = "data/example/europe_cells.csv"
+dataset = "Example Europe grid: mean susceptibility and population per 0.5 degree cell"
+publisher = "Team 1 (synthetic)"
+date = "2026-12-08"
+licence = "CC0"
+real_candidate = "ELSUS v2 (JRC/ESDAC) averaged per cell; GHSL population grid (JRC) summed per cell"
+
+[europe_rain]
+status = "example"
+path = "data/example/europe_rain.csv"
+dataset = "Example Europe 72 h rainfall and dry-spell scenarios per cell"
+publisher = "Team 1 (synthetic)"
+date = "2026-12-08"
+licence = "CC0"
+real_candidate = "Open-Meteo forecast API at each cell centre (batched); ERA5-Land for dry days"
+
+# ---- Level 2: pilot valley asset triage -----------------------------------
 
 [zones]
 status = "example"
@@ -44,7 +76,7 @@ dataset = "Example borehole records (linked by URL, not copied)"
 publisher = "Team 1 (synthetic)"
 date = "2026-12-08"
 licence = "CC0"
-real_candidate = "National geological survey borehole database (e.g. ISPRA, BGR)"
+real_candidate = "EGDI borehole index (EuroGeoSurveys), then the national survey record (e.g. ISPRA, BGR)"
 
 [landslides]
 status = "example"

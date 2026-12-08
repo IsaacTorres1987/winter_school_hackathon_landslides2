@@ -13,9 +13,10 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .example_data import SCENARIOS
-from .graph import build_graph, evidence_by_asset
+from .graph import build_graph, evidence_by_asset, run_query
 from .guardrails import RULES, immediate_actions
 from .policies import POLICIES, ROLES, citizen_message
+from .screening import screen
 from .sources import ROOT, DataBundle, load_all
 from .triage import zone_hazards, triage
 from .whatif import BUDGET_STEPS, plan
@@ -25,7 +26,7 @@ TEMPLATE = Path(__file__).parent / "dashboard_template.html"
 
 def scenario_payload(data: DataBundle, sid: str, shared: bool, graph_dir: Path) -> dict:
     results = triage(data, sid, use_shared_inspections=shared)
-    g = build_graph(data, sid, results, shared)
+    g = build_graph(data, sid, results, shared, screening=screen(data, sid))
     graph_dir.mkdir(parents=True, exist_ok=True)
     ttl = graph_dir / f"{sid}_{'shared' if shared else 'open-only'}.ttl"
     g.serialize(ttl, format="turtle")
@@ -52,14 +53,23 @@ def scenario_payload(data: DataBundle, sid: str, shared: bool, graph_dir: Path) 
         d["unguarded_risk_after"] = unguarded.risk_after
         plans[str(b)] = d
     return {"results": out, "zones": {z: {"h": v["hazard"], "rain": v["rain_72h_mm"], "dry": v["dry_days"]} for z, v in zh.items()},
-            "plans": plans, "triples": len(g), "graph_file": ttl.name}
+            "plans": plans, "triples": len(g), "graph_file": ttl.name,
+            "hotspots": run_query(g, "europe_hotspots")}       # the level-1 list on screen comes from SPARQL too
+
+
+def europe_payload(data: DataBundle, sid: str) -> list[list]:
+    """Level 1, one compact row per cell in data.europe_cells order: hazard, risk, class, rain, dry days."""
+    return [[r.hazard, r.risk, r.triage_class[0], r.rain_72h_mm, r.dry_days] for r in screen(data, sid)]
 
 
 def build(root: Path = ROOT, out_dir: Path | None = None) -> Path:
     data = load_all(root)
     out_dir = out_dir or root / "build"
     payload = {
-        "region": data.region,
+        "region": data.region, "pilot": data.pilot,
+        "cells": [[c["cell_id"], c["lat_min"], c["lon_min"], c["susceptibility"], c["population"], c["near"]]
+                  for c in data.europe_cells],
+        "europe": {sid: europe_payload(data, sid) for sid, _ in SCENARIOS},
         "sources": {k: asdict(v) for k, v in data.sources.items()},
         "zones": data.zones, "assets": data.assets, "boreholes": data.boreholes, "landslides": data.landslides,
         "measures": data.measures, "policies": POLICIES, "roles": ROLES, "rules": RULES,

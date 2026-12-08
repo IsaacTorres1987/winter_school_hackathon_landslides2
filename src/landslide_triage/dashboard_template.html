@@ -25,7 +25,7 @@
   .card h2 { font-size: 14px; margin: 0 0 10px; font-weight: 650; }
   .card h3 { font-size: 13px; margin: 14px 0 6px; font-weight: 650; }
   #mapwrap { position: relative; }
-  svg#map { width: 100%; height: auto; max-height: 74vh; display: block; background: #eef0ea; border-radius: 8px; }
+  svg#map { width: 100%; height: auto; max-height: 78vh; display: block; background: #eef0ea; border-radius: 8px; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: 10px; font-size: 12px; color: var(--muted); }
   .ramp { display: inline-flex; vertical-align: middle; border: 1px solid var(--line); }
   .ramp span { width: 22px; height: 10px; display: inline-block; }
@@ -62,6 +62,13 @@
   .bottom { grid-column: 1 / -1; display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
   .zone:hover { stroke: #333; stroke-width: 1.2; }
   .asset { cursor: pointer; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { font: inherit; font-size: 13px; border: 0; background: #fff; color: var(--muted); padding: 5px 12px; cursor: pointer; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .crumb { font-size: 12px; color: var(--muted); margin: -4px 0 8px; }
+  .crumb a { cursor: pointer; }
+  .cell:hover { stroke: #333; stroke-width: .8; }
+  .btn { font: inherit; font-size: 13px; background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; margin-top: 8px; }
   .placeholder { border: 1px dashed #c9c4b6; border-radius: 8px; padding: 8px 10px; color: var(--muted); font-size: 12px; margin-top: 10px; }
   @media (max-width: 1000px) { main { grid-template-columns: 1fr; } .bottom { grid-template-columns: 1fr; } }
 </style>
@@ -74,6 +81,7 @@
   </div>
   <span class="example" title="All data on this page is synthetic until the real sources are plugged in">EXAMPLE DATA</span>
   <div class="controls">
+    <span class="seg" id="levels"><button data-level="europe">1 · Europe screening</button><button data-level="pilot">2 · Pilot valley</button></span>
     <label class="ctl">Scenario <select id="scenario"></select></label>
     <label class="ctl">View as <select id="role"></select></label>
     <label class="ctl" id="sharewrap" title="Road operator inspections reach the triage through the data space, under policy-inspections-safety">
@@ -85,9 +93,10 @@
 <main>
   <section class="card" id="mapwrap">
     <h2 id="maptitle">Map</h2>
+    <div class="crumb" id="crumb"></div>
     <svg id="map" role="img" aria-label="Map of the triage region"></svg>
     <div class="legend" id="legend"></div>
-    <div class="placeholder">3D view of a clicked zone: planned (ticket 11). Basemap tiles and real terrain arrive with the real region (ticket 02).</div>
+    <div class="placeholder" id="mapnote"></div>
   </section>
 
   <aside style="display:flex; flex-direction:column; gap:16px;">
@@ -124,11 +133,16 @@ const D = /*__DATA__*/null;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const CLASS_COLOR = { RED: "#b42318", AMBER: "#d18b00", GREEN: "#2f7d4f" };
-const RAMP = ["#f4f1e4", "#f3d9a4", "#eaa868", "#d8703f", "#b23a2b", "#7a1d1d"];
+const RAMP = ["#efe9d6", "#f3d9a4", "#eaa868", "#d8703f", "#b23a2b", "#7a1d1d"];
 const TYPE_LABEL = { road_segment: "Road segment", bridge: "Bridge", settlement: "Settlement", building: "Building" };
 const KIND_LABEL = { zone: "Susceptibility", rainfall: "Rainfall", borehole: "Borehole", landslide: "Past landslide", inspection: "Inspection" };
 const eur = (n) => "€" + Number(n).toLocaleString("en-GB");
-const state = { scenario: D.scenarios[1].id, role: "authority", shared: true, sel: null, budgetIdx: 5, showAfter: false };
+const state = { level: "europe", scenario: D.scenarios[1].id, role: "authority", shared: true, sel: null, cell: null, budgetIdx: 5, showAfter: false };
+const CLS = { R: "RED", A: "AMBER", G: "GREEN" };
+const cellIdx = Object.fromEntries(D.cells.map((c, i) => [c[0], i]));
+const PILOT = D.region.pilot_cell;
+const STEP = D.region.grid_step_deg;
+const CELL_SAY = { RED: "Landslide warning: avoid slopes and follow local instructions.", AMBER: "Heavy rain: be prepared and watch for alerts.", GREEN: "No landslide warning." };
 const assetsById = Object.fromEntries(D.assets.map(a => [a.asset_id, a]));
 
 function run() {
@@ -143,17 +157,114 @@ function classFor(id) {
   return resultFor(id).class;
 }
 function hazColor(h) { return RAMP[Math.min(RAMP.length - 1, Math.floor(h * RAMP.length))]; }
+function hexRgb(c) { return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); }
+function hazSmooth(h) {   // continuous ramp, so lowland and mountains differ even on a calm day
+  const t = Math.max(0, Math.min(1, h)) * (RAMP.length - 1), i = Math.min(RAMP.length - 2, Math.floor(t)), f = t - i;
+  const a = hexRgb(RAMP[i]), b = hexRgb(RAMP[i + 1]);
+  return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(",")})`;
+}
 function suscColor(c) { return RAMP[Math.max(0, c - 1)]; }
 
 // ---------- projection ----------
-const [LAT0, LON0, LAT1, LON1] = D.region.bbox;
-const KX = Math.cos(((LAT0 + LAT1) / 2) * Math.PI / 180);
-const W = 760, H = Math.round(W * (LAT1 - LAT0) / ((LON1 - LON0) * KX));
-const px = (lon) => (lon - LON0) / (LON1 - LON0) * W;
-const py = (lat) => H - (lat - LAT0) / (LAT1 - LAT0) * H;
+function projection([LAT0, LON0, LAT1, LON1]) {
+  const KX = Math.cos(((LAT0 + LAT1) / 2) * Math.PI / 180);
+  const W = 760, H = Math.round(W * (LAT1 - LAT0) / ((LON1 - LON0) * KX));
+  return { W, H, px: (lon) => (lon - LON0) / (LON1 - LON0) * W, py: (lat) => H - (lat - LAT0) / (LAT1 - LAT0) * H };
+}
+const EU = projection(D.region.bbox), PV = projection(D.pilot.bbox);
+let W = PV.W, H = PV.H, px = PV.px, py = PV.py;
 
+// ---------- level 1: Europe screening ----------
+function cellRow(i) { const r = D.europe[state.scenario][i]; return { h: r[0], r: r[1], cls: CLS[r[2]], rain: r[3], dry: r[4] }; }
+function cellName(c) { return `${c[0]} (${c[5]})`; }
+function cellBox(c) {
+  const x = px(c[2]), y = py(c[1] + STEP);
+  return { x, y, w: px(c[2] + STEP) - x, h: py(c[1]) - y };
+}
+function drawEurope() {
+  const svg = $("map"), citizen = state.role === "citizen";
+  ({ W, H, px, py } = EU);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.style.background = "#c9d9e6";
+  let s = "", dots = "";
+  D.cells.forEach((c, i) => {
+    const r = cellRow(i), b = cellBox(c);
+    const tip = citizen ? `${c[5]}: ${CELL_SAY[r.cls]}` :
+      `${cellName(c)}: ${r.cls}, hazard ${r.h.toFixed(2)}, risk ${r.r.toFixed(2)}, ${r.rain} mm in 72 h, ${c[4].toLocaleString("en-GB")} people`;
+    s += `<rect class="cell" data-cell="${c[0]}" x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${(b.w + .3).toFixed(1)}" height="${(b.h + .3).toFixed(1)}" fill="${hazSmooth(r.h)}"><title>${esc(tip)}</title></rect>`;
+    if (r.cls !== "GREEN") dots += `<circle cx="${(b.x + b.w / 2).toFixed(1)}" cy="${(b.y + b.h / 2).toFixed(1)}" r="${r.cls === "RED" ? 3.6 : 2.6}" fill="${CLASS_COLOR[r.cls]}" stroke="#fff" stroke-width=".8" pointer-events="none"/>`;
+  });
+  s += dots;
+  if (state.cell) {
+    const b = cellBox(D.cells[cellIdx[state.cell]]);
+    s += `<rect x="${b.x - 1.5}" y="${b.y - 1.5}" width="${b.w + 3}" height="${b.h + 3}" fill="none" stroke="#2f5d8a" stroke-width="2.5" pointer-events="none"/>`;
+  }
+  const pb = cellBox(D.cells[cellIdx[PILOT]]);
+  s += `<g class="asset" data-pilot="1"><rect x="${pb.x - 2}" y="${pb.y - 2}" width="${pb.w + 4}" height="${pb.h + 4}" fill="none" stroke="#111" stroke-width="2.2"/>
+    <text x="${pb.x + pb.w + 6}" y="${pb.y - 5}" font-size="13" font-weight="700" fill="#111" stroke="#fff" stroke-width="3.5" paint-order="stroke">Pilot valley ▸</text><title>Open the asset triage of the pilot valley</title></g>`;
+  svg.innerHTML = s;
+  svg.querySelectorAll("[data-cell]").forEach(n => n.addEventListener("click", () => selectCell(n.dataset.cell)));
+  svg.querySelector("[data-pilot]").addEventListener("click", () => setLevel("pilot"));
+  $("maptitle").textContent = citizen ? "Landslide warnings in Europe" : "Europe: landslide hazard now, and the cells to look at first";
+  $("crumb").innerHTML = `<b>Europe</b> · ${D.cells.length.toLocaleString("en-GB")} land cells of ${STEP}° · <a onclick="setLevel('pilot')">open the pilot valley ▸</a>`;
+  $("mapnote").textContent = "Level 1 says where to look; level 2 says what to do there. Only the pilot cell has asset data so far: other hotspots get theirs from OpenStreetMap (ticket 06). Coastline, grid and rain are synthetic.";
+  const ramp = RAMP.map(c => `<span style="background:${c}"></span>`).join("");
+  $("legend").innerHTML = `<span class="key">${citizen ? "Warning level" : "Landslide hazard (this scenario)"} <span class="ramp">${ramp}</span> low → high</span>` +
+    `<span class="key"><span class="dot" style="background:${CLASS_COLOR.RED}"></span>Act now</span><span class="key"><span class="dot" style="background:${CLASS_COLOR.AMBER}"></span>Inspect within 48 h</span>` +
+    `<span class="key">□ pilot valley (level 2)</span>`;
+}
+
+function drawHotspots() {
+  const rr = run(), citizen = state.role === "citizen";
+  const rows = D.europe[state.scenario];
+  const nRed = rows.filter(r => r[2] === "R").length, nAmber = rows.filter(r => r[2] === "A").length;
+  $("alerttitle").textContent = citizen ? "Warnings" : `Hotspot cells (${nRed} act now, ${nAmber} inspect, of ${rows.length.toLocaleString("en-GB")})`;
+  $("alerts").innerHTML = rr.hotspots.map(h => {
+    const id = h.cell.split("/").pop(), c = D.cells[cellIdx[id]], pilot = id === PILOT;
+    const why = citizen ? CELL_SAY[h["class"]]
+      : `${Number(h.rain)} mm in 72 h · ${Number(h.population).toLocaleString("en-GB")} people · risk ${Number(h.risk).toFixed(2)}`;
+    return `<li data-cell="${id}" class="${state.cell === id ? "sel" : ""}"><span><span class="badge b-${h["class"]}">${h["class"]}</span></span>
+      <span><span class="nm">${esc(citizen ? c[5] : cellName(c))}</span>${pilot ? `<span class="chip">pilot · ${h.triagedAssets} assets</span>` : ""}<div class="why">${esc(why)}</div></span></li>`;
+  }).join("") || `<li><span></span><span class="muted">No hotspots in this scenario.</span></li>`;
+  $("alerts").querySelectorAll("li[data-cell]").forEach(n => n.addEventListener("click", () => selectCell(n.dataset.cell)));
+}
+
+function selectCell(id) { state.cell = id; render(); }
+function drawCellDetail() {
+  const box = $("detail");
+  if (!state.cell) { box.innerHTML = `<h2>Details</h2><p class="muted">Click a cell on the map or in the hotspot list. The framed cell is the pilot valley.</p>`; return; }
+  const i = cellIdx[state.cell], c = D.cells[i], r = cellRow(i), pilot = state.cell === PILOT;
+  const src = D.sources.europe_cells, rain = D.sources.europe_rain;
+  if (state.role === "citizen") {
+    box.innerHTML = `<h2>${esc(c[5])} <span class="badge b-${r.cls}">${r.cls}</span></h2><div class="citizen b-${r.cls}">${CELL_SAY[r.cls]}</div>` +
+      (pilot ? `<button class="btn" onclick="setLevel('pilot')">See roads and places in the pilot valley ▸</button>` : "");
+    return;
+  }
+  box.innerHTML = `<h2>Cell ${esc(c[0])} <span class="badge b-${r.cls}">${r.cls}</span></h2>
+    <div class="muted">${esc(c[5])} · ${c[4].toLocaleString("en-GB")} people</div>
+    <div class="metrics">
+      <div class="metric"><div class="v">${r.h.toFixed(2)}</div><div class="l">hazard</div></div>
+      <div class="metric"><div class="v">${r.r.toFixed(2)}</div><div class="l">risk (hazard × exposure)</div></div>
+      <div class="metric"><div class="v">${r.rain} mm</div><div class="l">72 h rain · ${r.dry} dry days before</div></div>
+    </div>
+    <h3>Why</h3><ul class="plain"><li>Mean susceptibility ${c[3].toFixed(1)} of 5</li><li>${r.rain} mm of rain in 72 h (full trigger at 150 mm)${r.dry >= 30 ? `, after ${r.dry} dry days: cracked soil amplifies the trigger` : ""}</li><li>Exposure from ${c[4].toLocaleString("en-GB")} people in the cell</li></ul>
+    <p class="muted">From <em>${esc(src.dataset)}</em> and <em>${esc(rain.dataset)}</em> (${esc(src.publisher)}, ${esc(src.date)}, example).</p>` +
+    (pilot ? `<button class="btn" onclick="setLevel('pilot')">Open the asset triage for this cell ▸</button>`
+           : `<div class="placeholder">No asset triage here yet. Level 2 needs this cell's roads, bridges and buildings from OpenStreetMap (ticket 06); the same pipeline then runs on them.</div>`);
+}
+
+function setLevel(level) {
+  state.level = level; state.sel = null; state.showAfter = false; $("showafter").checked = false;
+  if (level === "europe") state.cell = state.cell || PILOT;
+  render();
+}
+
+// ---------- level 2: pilot valley ----------
 function drawMap() {
+  if (state.level === "europe") return drawEurope();
+  ({ W, H, px, py } = PV);
   const svg = $("map");
+  svg.style.background = "";
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const rr = run();
   const citizen = state.role === "citizen";
@@ -206,6 +317,8 @@ function drawMap() {
   svg.querySelectorAll("[data-zone]").forEach(n => n.addEventListener("click", () => selectZone(n.dataset.zone)));
   $("maptitle").textContent = (state.showAfter && state.role !== "citizen") ? `Map after the ${eur(D.budgets[state.budgetIdx])} plan` :
     citizen ? "Warning map" : "Hazard now, and the triage class of each asset";
+  $("crumb").innerHTML = `<a onclick="setLevel('europe')">Europe</a> › cell ${esc(PILOT)} › <b>${esc(D.pilot.name)}</b>`;
+  $("mapnote").textContent = "3D view of a clicked zone: planned (ticket 11). Basemap tiles and real terrain arrive with the real valley (tickets 03 and 06).";
 
   const ramp = RAMP.map(c => `<span style="background:${c}"></span>`).join("");
   let lg = `<span class="key">${citizen ? "Warning level" : "Landslide hazard (this scenario)"} <span class="ramp">${ramp}</span> low → high</span>`;
@@ -216,6 +329,7 @@ function drawMap() {
 
 // ---------- alerts ----------
 function drawAlerts() {
+  if (state.level === "europe") return drawHotspots();
   const rr = run();
   const citizen = state.role === "citizen", ops = state.role === "road_operator";
   const open = D.runs[state.scenario].open;
@@ -250,6 +364,7 @@ function selectZone(zid) {
     <div class="placeholder">3D view of this cell and its slope: planned (ticket 11).</div>`;
 }
 function drawDetail() {
+  if (state.level === "europe") return drawCellDetail();
   const box = $("detail");
   if (!state.sel) { box.innerHTML = `<h2>Details</h2><p class="muted">Click an asset on the map or in the alert list${state.role === "citizen" ? "" : ", or a map cell"}.</p>`; return; }
   const a = assetsById[state.sel], r = resultFor(state.sel), role = D.roles[state.role];
@@ -287,8 +402,9 @@ function drawDetail() {
 // ---------- budget ----------
 function drawBudget() {
   const card = $("budget");
-  card.style.display = state.role === "citizen" ? "none" : "";
-  if (state.role === "citizen") return;
+  const hide = state.role === "citizen" || state.level === "europe";
+  card.style.display = hide ? "none" : "";
+  if (hide) return;
   const p = plan();
   $("budgetval").textContent = eur(D.budgets[state.budgetIdx]);
   const pct = p.risk_before ? Math.round((1 - p.risk_after / p.risk_before) * 100) : 0;
@@ -321,20 +437,26 @@ function drawProvenance() {
     <p class="muted">This view comes from a knowledge graph of ${rr.triples.toLocaleString("en-GB")} triples (build/graph/${esc(rr.graph_file)}), using GeoSPARQL, SOSA, PROV-O and ODRL.</p>`;
 }
 
-function render() { drawMap(); drawAlerts(); drawDetail(); drawBudget(); drawProvenance(); }
+function render() {
+  document.querySelectorAll("#levels button").forEach(b => b.classList.toggle("on", b.dataset.level === state.level));
+  $("sharewrap").style.display = (state.role === "authority" && state.level === "pilot") ? "" : "none";
+  drawMap(); drawAlerts(); drawDetail(); drawBudget(); drawProvenance();
+}
 
 // ---------- controls ----------
-$("region").textContent = D.region.name;
+$("region").textContent = `${D.region.name} · pilot: ${D.pilot.name}`;
+document.querySelectorAll("#levels button").forEach(b => b.addEventListener("click", () => setLevel(b.dataset.level)));
 $("scenario").innerHTML = D.scenarios.map(s => `<option value="${s.id}">${esc(s.label)}</option>`).join("");
 $("scenario").value = state.scenario;
 $("role").innerHTML = Object.entries(D.roles).map(([k, r]) => `<option value="${k}">${esc(r.label)}</option>`).join("");
 $("budgetslider").max = D.budgets.length - 1;
 $("budgetslider").value = state.budgetIdx;
 $("scenario").onchange = (e) => { state.scenario = e.target.value; render(); };
-$("role").onchange = (e) => { state.role = e.target.value; $("sharewrap").style.display = state.role === "authority" ? "" : "none"; render(); };
+$("role").onchange = (e) => { state.role = e.target.value; render(); };
 $("shared").onchange = (e) => { state.shared = e.target.checked; render(); };
 $("budgetslider").oninput = (e) => { state.budgetIdx = +e.target.value; render(); };
 $("showafter").onchange = (e) => { state.showAfter = e.target.checked; render(); };
+state.cell = PILOT;
 render();
 </script>
 </body>

@@ -161,3 +161,39 @@ def test_build_writes_dashboard_and_graphs(tmp_path):
     assert "/*__DATA__*/null" not in html
     assert "EXAMPLE DATA" in html
     assert len(list((tmp_path / "graph").glob("*.ttl"))) == 6
+
+
+# --- level 1: Europe screening -----------------------------------------------
+
+from landslide_triage.screening import hotspots, screen  # noqa: E402
+
+
+def test_europe_grid_holds_the_pilot_valley(data):
+    cells = {c["cell_id"]: c for c in data.europe_cells}
+    pilot = cells[data.region["pilot_cell"]]
+    lat_min, lon_min, lat_max, lon_max = data.pilot["bbox"]
+    assert pilot["lat_min"] <= lat_min and lat_max <= pilot["lat_max"]
+    assert pilot["lon_min"] <= lon_min and lon_max <= pilot["lon_max"]
+    assert len(cells) > 2000
+
+
+def test_calm_europe_has_no_hotspots(data):
+    assert not hotspots(screen(data, "calm"))
+
+
+def test_storm_puts_the_pilot_among_the_hotspots(data):
+    storm = screen(data, "storm")
+    hot = hotspots(storm, n=1000)
+    assert any(r.has_pilot for r in hot)
+    ranks = [{"RED": 0, "AMBER": 1}[r.triage_class] for r in hot]
+    assert ranks == sorted(ranks)
+    drought = screen(data, "drought_storm")
+    assert sum(r.triage_class == "RED" for r in drought) >= sum(r.triage_class == "RED" for r in storm)
+
+
+def test_hotspot_query_links_the_pilot_cell_to_its_assets(data):
+    g = build_graph(data, "storm", triage(data, "storm"), shared=True, screening=screen(data, "storm"))
+    rows = run_query(g, "europe_hotspots")
+    assert rows[0]["class"] == "RED"
+    pilot = [r for r in rows if r["cell"].endswith(data.region["pilot_cell"])]
+    assert pilot and int(pilot[0]["triagedAssets"]) == len(data.assets)
