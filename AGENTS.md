@@ -24,7 +24,7 @@ Secrets stay in your password manager or environment, never in files, issues or 
 
 ### Issue tracker
 
-Local Markdown files in `.scratch/` until `/setup-agent-harness` picks another. See `docs/agents/issue-tracker.md`.
+Local Markdown files in `.scratch/`. See `docs/agents/issue-tracker.md`. To switch to Linear: move `docs/agents/issue-tracker-linear.md` over `issue-tracker.md`, fill in the team, and update this line and **Tasks** above.
 
 ### Domain docs
 

@@ -1,6 +1,6 @@
 # Hackathon template
 
-A starting point for a team hackathon project with people and coding agents. It comes with the [agent-harness](https://github.com/luca-bettermann/agent-harness) skills installed and set up for a three-day team project: tasks in the issue tracker your team picks, knowledge in an Obsidian vault, code and data in this repo.
+A starting point for a team hackathon project with people and coding agents. It comes with the [agent-harness](https://github.com/luca-bettermann/agent-harness) skills installed and set up for a three-day team project: tasks as local Markdown files or in Linear, knowledge in an Obsidian vault, code and data in this repo.
 
 ## How it works
 
@@ -9,7 +9,7 @@ A starting point for a team hackathon project with people and coding agents. It 
   <img alt="Instructions sit above Knowledge, Tasks and Code and instruct each of them; retro loops on Instructions. Knowledge and Tasks connect by scope and promote, Tasks and Code by implement and close; verify loops on Code." src=".github/environment-light.svg">
 </picture>
 
-Work lives in four buckets: **Instructions** (`AGENTS.md` and the skills), **Knowledge** (`docs/`), **Tasks** (your issue tracker) and **Code** (`src/`, `data/`). Each arrow is a skill you call in your agent:
+Work lives in four buckets: **Instructions** (`AGENTS.md` and the skills), **Knowledge** (`docs/`), **Tasks** (`.scratch/` or Linear) and **Code** (`src/`, `data/`). Each arrow is a skill you call in your agent:
 
 | Call | When | What it does |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ The [agent-harness README](https://github.com/luca-bettermann/agent-harness#read
 ## Start with
 
 1. Write your mission at the top of `docs/index.md`.
-2. Run `/setup-agent-harness` to pick your task manager. By default, tasks are local Markdown files in `.scratch/`.
+2. Pick your task manager. By default, tasks are local Markdown files in `.scratch/`. For Linear, connect its MCP server (Claude Code: `claude mcp add --transport http linear-server https://mcp.linear.app/mcp`, then sign in through `/mcp`) and tell your agent: "We use Linear, team ABC." ABC is the prefix in issue IDs like ABC-12.
 3. Run `/scope`.
 
 ## What is inside
@@ -44,7 +44,7 @@ hackathon-template/
 ├── AGENTS.md          the team rules: where code, data, knowledge and tasks go
 ├── CLAUDE.md          one line, @AGENTS.md, for Claude Code
 ├── docs/              Obsidian vault: index.md, raw/ for sources, personal/ for drafts (gitignored)
-│   └── agents/        tells the skills: docs/ for knowledge, .scratch/ for tasks until you pick
+│   └── agents/        tells the skills: .scratch/ or Linear for tasks, docs/ for knowledge
 ├── src/               code
 ├── data/              data files; large files through Git LFS
 └── .gitignore         verify/, docs/personal/, .env and local files
@@ -71,7 +71,7 @@ The skills in `.agents/skills/` are [agent-harness](https://github.com/luca-bett
 How this template was built:
 
 1. `npx skills add luca-bettermann/agent-harness@v1.0.0`: the skills, unchanged.
-2. The answers `/setup-agent-harness` asks for: `docs/` as the knowledge base, in `docs/agents/domain.md` and `.gitignore`. Tasks start as local Markdown files; your team picks the task manager.
+2. The answers `/setup-agent-harness` asks for: local Markdown for tasks, with a Linear version beside it, and `docs/` as the knowledge base. They are in `docs/agents/` and `.gitignore`.
 3. By hand: `AGENTS.md`, the `docs/` vault, `src/` and `data/`.
 
 ## Your own projects
