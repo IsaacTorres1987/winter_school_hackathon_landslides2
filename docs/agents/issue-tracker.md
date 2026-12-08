@@ -1,34 +1,42 @@
-# Issue tracker: Linear
+# Issue tracker: Local Markdown
 
-Issues for this repo live in Linear, team **`<TEAM>`**. Use the Linear MCP server for all operations. A ticket is a Linear issue.
-
-The team is still open: replace `<TEAM>` above with your team's identifier, the prefix in its issue IDs (for example `HACK` in `HACK-12`), or ask your agent to. It is not a secret; access goes through each person's own sign-in to the Linear MCP server.
+Issues and specs for this repo live as markdown files in `.scratch/`.
 
 ## Conventions
 
-- **Create an issue**: `save_issue` with `team`, `title` and `description`. The description holds the acceptance criteria as a checklist (`- [ ] ...`).
-- **Read an issue**: `get_issue` with `includeRelations: true` for its blockers, then `list_comments` for its comments.
-- **List issues**: `list_issues` with `team`, and `state`, `label` or `query` as filters. Results are paged: follow `cursor` while `hasNextPage` is true.
-- **Make an issue a sub-issue of a parent**: `save_issue` with `parentId`.
-- **Blocking**: Linear's native relation, `save_issue` with `blockedBy`. An issue is unblocked when every blocker is Done.
-- **Comment on an issue**: `save_comment` with `issueId`.
-- **Apply / remove labels**: `save_issue` with `addLabels` / `removeLabels`, never `labels` (it replaces all labels).
-- **Close**: post the explanation with `save_comment`, then `save_issue` with `state: "Done"`.
+- One feature per directory: `.scratch/<feature-slug>/`
+- The spec is `.scratch/<feature-slug>/spec.md`
+- Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
+- Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
+- Comments and conversation history append to the bottom of the file under a `## Comments` heading
 
 ## When a skill says "publish to the issue tracker"
 
-Create a Linear issue in team `<TEAM>`.
+Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).
 
 ## When a skill says "fetch the relevant ticket"
 
-Read it as in **Read an issue** above. The user will normally pass its key, like `HACK-12`.
+Read the file at the referenced path. The user will normally pass the path or the issue number directly.
 
 ## Agent harness operations
 
 Used by `implement`, `verify`, `close` and `promote`.
 
-- **Start**: `save_issue` with `state: "In Progress"` and `assignee: "me"`. The ticket's branch is the issue's `gitBranchName` (in Linear: Cmd/Ctrl+Shift+. copies it).
-- **Log entry**: a comment whose first word is its kind in bold: **Checks**, **Verify** or **Outcome**.
-- **Tick a criterion**: `save_issue` with `patch`, replacing its `- [ ]` with `- [x]` and the link to its proof.
-- **Find closed tickets not yet promoted**: `list_issues` with `team` and `state: "Done"`, keeping the issues without the label `promoted`.
-- **Retire**: `save_issue` with `addLabels: ["promoted"]`. Create the label once if the team lacks it (`create_issue_label`).
+- **Start**: set `Status: in-progress`. The ticket's branch is `<feature-slug>-<NN>`, which also names its folder `verify/<feature-slug>-<NN>/`.
+- **Log entry**: append under `## Comments`, starting with its kind in bold: **Checks**, **Verify** or **Outcome**.
+- **Tick a criterion**: change its `- [ ]` to `- [x]` with the link to its proof.
+- **Close**: set `Status: done`.
+- **Find closed tickets not yet promoted**: the files with `Status: done`.
+- **Retire**: delete the file, and the feature folder once it is empty; Git keeps the record. A blocker whose file is gone counts as done.
+- Commit and push each change to a ticket file with the step that makes it: on the ticket's branch while it is open, on the main branch otherwise.
+
+## Wayfinding operations
+
+Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
+
+- **Map**: `.scratch/<effort>/map.md` (the Notes / Decisions-so-far / Fog body).
+- **Child ticket**: `.scratch/<effort>/issues/NN-<slug>.md`, numbered from `01`, with the question in the body. A `Type:` line records the ticket type (`research`/`prototype`/`grilling`/`task`); a `Status:` line records `claimed`/`resolved`.
+- **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it lists is `resolved`.
+- **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
+- **Claim**: set `Status: claimed` and save before any work.
+- **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.
