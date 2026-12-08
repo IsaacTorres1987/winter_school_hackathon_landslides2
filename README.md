@@ -29,6 +29,14 @@ Each arrow is a skill you call in your agent:
 3. Pick your task manager. By default, tasks are local Markdown files in `.scratch/`. For Linear, connect its MCP server (Claude Code: `claude mcp add --transport http linear-server https://mcp.linear.app/mcp`, then sign in through `/mcp`) and tell your agent: "We use Linear, team ABC."
 4. Run `/scope`.
 
+## See the board
+
+```
+python scripts/board.py
+```
+
+It fetches, warns if your checkout is behind, then prints every ticket in `.scratch/` with its status, assignee and blockers, and lists the tickets that are ready to start. Add `--ready` for only those, `--no-fetch` to stay offline. It needs Python 3.8+ and nothing else.
+
 <details>
 <summary><strong>Windows: Claude Code doesn't list the skills</strong></summary>
 

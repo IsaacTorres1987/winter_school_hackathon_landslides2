@@ -7,7 +7,8 @@ This repository is one team's hackathon project. The team works in it together, 
 - **Code**: `src/`.
 - **Data**: `data/`. Large files go through Git LFS.
 - **Knowledge**: `docs/`, an Obsidian vault. Start at `docs/index.md`; the mission or project is at its top.
-- **Tasks**: the issue tracker in `docs/agents/issue-tracker.md`; by default, local Markdown files in `.scratch/`.
+- **Tasks**: the issue tracker in `docs/agents/issue-tracker.md`; by default, local Markdown files in `.scratch/`. `python scripts/board.py` shows every ticket with its status, assignee and blockers, and which ones are ready to start (`--ready` lists only those).
+- **Team tooling**: `scripts/`.
 
 ## Working together
 
