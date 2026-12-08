@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 <!-- Built from Matt Pocock's skills 1.3.2 (https://github.com/mattpocock/skills, MIT, see LICENSE-mattpocock-skills): skills/engineering/setup-matt-pocock-skills, unchanged except:
 - the name, and the skills it configures;
-- Section C records the knowledge base (where it lives, its index, the personal-notes folder) in place of the `GLOSSARY.md` and ADR layout, because `promote` writes terms and decisions onto its pages and `plan`, `implement` and `verify` read them there (principle: one source of truth);
+- Section C records the knowledge base (where it lives, its index, the personal-notes folder) in place of the `GLOSSARY.md` and ADR layout, because `promote` writes terms and decisions onto its pages and `scope`, `implement` and `verify` read them there (principle: one source of truth);
 - Section D adds `verify/` and the personal-notes folder to `.gitignore`, because `verify` and `promote` create them;
 - each issue-tracker template gains "Agent harness operations": start, log entry, tick a criterion, find closed tickets not yet promoted, retire. `implement`, `verify`, `close` and `promote` use them. -->
 
@@ -42,7 +42,7 @@ Lead each section with the recommended answer so the user can accept it in a wor
 
 **Section A: Issue tracker.**
 
-> Explainer: The "issue tracker" is where issues live for this repo. Skills like `plan`, `implement`, `close` and `promote` read from and write to it. They need to know whether to call `gh issue create`, write a markdown file under `.scratch/`, or follow some other workflow you describe. Pick the place you actually track work for this repo.
+> Explainer: The "issue tracker" is where issues live for this repo. Skills like `scope`, `implement`, `close` and `promote` read from and write to it. They need to know whether to call `gh issue create`, write a markdown file under `.scratch/`, or follow some other workflow you describe. Pick the place you actually track work for this repo.
 
 Default posture: these skills were designed for GitHub. If a `git remote` points at GitHub, propose that. If a `git remote` points at GitLab (`gitlab.com` or a self-hosted host), propose GitLab. Otherwise (or if the user prefers), offer:
 
@@ -65,7 +65,7 @@ The defaults are the five canonical roles, each label string equal to its name: 
 
 **Section C: Knowledge base.** Ask where it lives:
 
-> Explainer: The knowledge base holds what the team learns that lasts: results, decisions and sources. `promote` moves it there from finished tickets; `plan` and `verify` read it. It is a folder of Markdown pages with an index page, and opens as an [Obsidian](https://obsidian.md) vault.
+> Explainer: The knowledge base holds what the team learns that lasts: results, decisions and sources. `promote` moves it there from finished tickets; `scope` and `verify` read it. It is a folder of Markdown pages with an index page, and opens as an [Obsidian](https://obsidian.md) vault.
 
 Recommend what exploration found; otherwise `docs/` in this repo, with the index `docs/index.md` and personal notes in `docs/personal/`. A knowledge base can also live outside the repo (another folder or repository the team shares): record its path and how to pull and push it.
 

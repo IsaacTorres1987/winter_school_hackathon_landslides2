@@ -16,7 +16,7 @@ Every fact has one home that everyone can reach: the knowledge base `docs/agents
 
 ## An explicit, verifiable intent
 
-Work starts from a ticket with acceptance criteria, written by `plan`. Each criterion is an observable result that a check can confirm.
+Work starts from a ticket with acceptance criteria, written by `scope`. Each criterion is an observable result that a check can confirm.
 
 - One ticket, one branch, one fresh session.
 - Done means every criterion has a check that was run and looked at (`verify`), and the outcome is written on the ticket (`close`).

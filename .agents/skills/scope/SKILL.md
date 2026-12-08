@@ -1,5 +1,5 @@
 ---
-name: plan
+name: scope
 description: "Turn an idea into tickets with acceptance criteria. First grill the user until the intent is clear, then cut the work into tracer-bullet tickets with blocking edges and publish them to the configured tracker."
 disable-model-invocation: true
 ---
@@ -10,11 +10,12 @@ disable-model-invocation: true
 - no `ready-for-agent` label, because the harness ships no `triage` skill;
 - the setup skill is `/setup-agent-harness`;
 - tickets use the knowledge base's terms and decisions, where Matt's use `GLOSSARY.md` and ADRs;
-- the principles are loaded first. -->
+- the principles are loaded first;
+- the name is `scope`, because Claude Code has a built-in `/plan`. -->
 
-# Plan
+# Scope
 
-Plan writes the intent down: every ticket it publishes carries acceptance criteria that `verify` can check and `close` can tick. Call the Skill tool with `principles` first.
+Scope writes the intent down: every ticket it publishes carries acceptance criteria that `verify` can check and `close` can tick. Call the Skill tool with `principles` first.
 
 ## 1. Grill until the intent is clear
 

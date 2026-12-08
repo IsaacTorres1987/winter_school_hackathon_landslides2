@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" role="img" aria-label="Instructions sit above Knowledge, Tasks and Code and instruct each of them; a retro loop sits on the top-right corner of Instructions. Knowledge and Tasks connect by plan and promote; Tasks and Code by implement and close. A verify loop sits on the top-right corner of Code.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" role="img" aria-label="Instructions sit above Knowledge, Tasks and Code and instruct each of them; a retro loop sits on the top-right corner of Instructions. Knowledge and Tasks connect by scope and promote; Tasks and Code by implement and close. A verify loop sits on the top-right corner of Code.">
         <defs>
           <marker id="eg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:#6e7b8c"/></marker>
           <marker id="es" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:#c9a272"/></marker>
@@ -39,7 +39,7 @@
             <line x1="562" y1="228" x2="674" y2="228" marker-end="url(#eg)"/>
             <line x1="678" y1="256" x2="566" y2="256" marker-end="url(#eg)"/>
           </g>
-          <text x="300" y="218" text-anchor="middle" font-size="12.5" font-weight="500">plan</text>
+          <text x="300" y="218" text-anchor="middle" font-size="12.5" font-weight="500">scope</text>
           <text x="300" y="276" text-anchor="middle" font-size="12.5" font-weight="500">promote</text>
           <text x="620" y="218" text-anchor="middle" font-size="12.5" font-weight="500">implement</text>
           <text x="620" y="276" text-anchor="middle" font-size="12.5" font-weight="500">close</text>

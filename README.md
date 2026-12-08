@@ -6,14 +6,14 @@ A starting point for a team hackathon project with people and coding agents. It 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/environment-dark.svg">
-  <img alt="Instructions sit above Knowledge, Tasks and Code and instruct each of them; retro loops on Instructions. Knowledge and Tasks connect by plan and promote, Tasks and Code by implement and close; verify loops on Code." src=".github/environment-light.svg">
+  <img alt="Instructions sit above Knowledge, Tasks and Code and instruct each of them; retro loops on Instructions. Knowledge and Tasks connect by scope and promote, Tasks and Code by implement and close; verify loops on Code." src=".github/environment-light.svg">
 </picture>
 
 Work lives in four buckets: **Instructions** (`AGENTS.md` and the skills), **Knowledge** (`docs/`), **Tasks** (Linear) and **Code** (`src/`, `data/`). Each arrow is a skill you call in your agent:
 
 | Call | When | What it does |
 | --- | --- | --- |
-| `/plan` | you have an idea or a goal | grills you on the intent, then cuts it into Linear issues with acceptance criteria |
+| `/scope` | you have an idea or a goal | grills you on the intent, then cuts it into Linear issues with acceptance criteria |
 | `/implement` | an issue is ready | works one issue on its own branch, checks first |
 | `/verify` | you want to see that it works | checks the work against every criterion; `implement` and `close` run it too |
 | `/close` | the criteria are met | ticks the criteria, writes the outcome, merges, sets the issue Done |
@@ -29,7 +29,7 @@ The [agent-harness README](https://github.com/luca-bettermann/agent-harness#read
 3. Connect Linear: add its MCP server to your agent (Claude Code: `claude mcp add --transport http linear-server https://mcp.linear.app/mcp`, then sign in through `/mcp`).
 4. Put your Linear team identifier into `docs/agents/issue-tracker.md`, or tell your agent: "Our Linear team is ABC." The identifier is the prefix in issue IDs like ABC-12, not a secret; access goes through each person's own sign-in.
 5. Open `docs/` in [Obsidian](https://obsidian.md) and write your mission or project at the top of `docs/index.md`. Optional: the community plugin [Obsidian Git](https://github.com/Vinzent03/obsidian-git) pulls when the vault opens, so you read the team's latest pages.
-6. Start with `/plan`.
+6. Start with `/scope`.
 
 ## What is inside
 
