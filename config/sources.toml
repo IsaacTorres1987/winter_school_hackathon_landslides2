@@ -13,12 +13,12 @@ name = "Europe"
 # Bounding box: lat_min, lon_min, lat_max, lon_max.
 bbox = [35.0, -11.0, 71.5, 32.0]
 grid_step_deg = 0.5
-pilot_cell = "E011.5N46.0"
+pilot_cell = "E011.5N44.0"
 
 [pilot]
-name = "Pilot valley (synthetic, Dolomites-like)"
+name = "Modigliana, Emilia-Romagna"
 # Inside the pilot cell. Replace with a real valley once its OSM assets are loaded (ticket 06).
-bbox = [46.22, 11.80, 46.37, 12.00]
+bbox = [44.1433333333, 11.77, 44.1766666667, 11.82]
 
 # ---- Level 1: Europe screening -------------------------------------------
 
@@ -43,57 +43,57 @@ real_candidate = "Open-Meteo forecast API at each cell centre (batched); ERA5-La
 # ---- Level 2: pilot valley asset triage -----------------------------------
 
 [zones]
-status = "example"
-path = "data/example/zones.csv"
-dataset = "Example susceptibility grid, classes 1-5"
-publisher = "Team 1 (synthetic)"
-date = "2026-12-08"
-licence = "CC0"
+status = "real"
+path = "data/modigliana/zones.csv"
+dataset = "ELSUS v2 susceptibility and slope classes (rounded class midpoint)"
+publisher = "BGR, CNR-IRPI, CNRS-EOST and EC-JRC / ESDAC"
+date = "2018-02-12"
+licence = "See ESDAC ELSUS v2 dataset terms"
 real_candidate = "ELSUS v2, European Landslide Susceptibility Map (JRC/ESDAC), or a national map"
 
 [scenarios]
 status = "example"
-path = "data/example/scenarios.csv"
-dataset = "Example 72 h rainfall and dry-spell scenarios"
-publisher = "Team 1 (synthetic)"
-date = "2026-12-08"
-licence = "CC0"
+path = "data/modigliana/scenarios.csv"
+dataset = "ERA5 May 2023 historical replay with an illustrative drought scenario"
+publisher = "Copernicus C3S ERA5 via Open-Meteo; team drought scenario"
+date = "2023-05-17"
+licence = "ERA5 attribution; synthetic scenario CC0"
 real_candidate = "Open-Meteo forecast API (next 72 h) and ERA5-Land history (dry days)"
 
 [assets]
-status = "example"
-path = "data/example/assets.csv"
-dataset = "Example roads, bridge, settlements and buildings"
-publisher = "Team 1 (synthetic)"
-date = "2026-12-08"
-licence = "CC0"
+status = "real"
+path = "data/modigliana/assets.csv"
+dataset = "OpenStreetMap roads and bridges; demo criticality, population unavailable"
+publisher = "© OpenStreetMap contributors"
+date = "2026-12-09"
+licence = "ODbL 1.0"
 real_candidate = "OpenStreetMap via Overpass API; OSM IDs become the URIs"
 
 [boreholes]
 status = "example"
-path = "data/example/boreholes.csv"
-dataset = "Example borehole records (linked by URL, not copied)"
-publisher = "Team 1 (synthetic)"
+path = "data/modigliana/boreholes.csv"
+dataset = "No local records loaded"
+publisher = "None"
 date = "2026-12-08"
-licence = "CC0"
+licence = "Not applicable"
 real_candidate = "EGDI borehole index (EuroGeoSurveys), then the national survey record (e.g. ISPRA, BGR)"
 
 [landslides]
 status = "example"
-path = "data/example/landslides.csv"
-dataset = "Example landslide inventory 2009-2018"
-publisher = "Team 1 (synthetic)"
+path = "data/modigliana/landslides.csv"
+dataset = "No local records loaded"
+publisher = "None"
 date = "2018-12-31"
-licence = "CC0"
+licence = "Not applicable"
 real_candidate = "IFFI inventory (ISPRA) or NASA Global Landslide Catalog"
 
 [inspections]
 status = "example"
-path = "data/example/inspections.csv"
-dataset = "Road operator inspection reports (sensitive)"
-publisher = "Provincial road operator (mock)"
+path = "data/modigliana/inspections.csv"
+dataset = "No local records loaded"
+publisher = "None"
 date = "2026-11-20"
-licence = "Restricted: shared under policy policy-inspections-safety"
+licence = "Not applicable"
 real_candidate = "Stays a mock during the hackathon"
 
 [measures]
