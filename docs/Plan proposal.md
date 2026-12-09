@@ -52,17 +52,18 @@ Every recommendation is **traceable** to the data behind it, through Linked Data
 5. **What-if** (`whatif.py`): given a budget, pick the allowed measures with the most risk reduction per euro.
 6. **Data-space mock** (`policies.py`): an ODRL-style policy per data product. The road operator shares inspections with the authority for the purpose "safety triage" only. Each role (authority, road operator, citizen) sees a different view. Using the shared inspections visibly changes the triage, which is the argument for the data space.
 7. **Europe screening** (`screening.py`, level 1): the same hazard formula on each 0.5° land cell (mean susceptibility × rain trigger), with exposure from the people in the cell. It ranks hotspot cells. In the graph, each non-green cell is an `lst:ScreeningCell` with a GeoSPARQL polygon, and the pilot cell is linked to its assets with `geo:sfContains`; the hotspot list on screen comes from `queries/europe_hotspots.rq`.
-8. **Dashboard** (`dashboard.py`): one self-contained HTML file.
-   - Level 1: the Europe map and the hotspot list; click the framed pilot cell to drill down.
-   - Level 2: the valley map, alerts, evidence panel, data-space switch and budget slider.
-   - Scenario and role switches work on both levels.
-   - It needs no internet, so it works offline and as a commentable page.
+8. **Website** (`website.py` builds `build/site/` from `web/`): five pages, Overview, Live map, Assets & actions, Data & sources, How it works.
+   - The map is MapLibre GL JS on OpenFreeMap vector tiles, with AWS terrain tiles and Sentinel-2 imagery, so it needs no API key.
+   - Level 1: Europe on a globe, coloured by level, hazard, rain, ground or people, with the hotspot list; click the pilot valley to drill down.
+   - Level 2: the valley with terrain, satellite and 3D, the alerts, evidence, data-space switch and budget planner.
+   - The simulation panel changes the scenario, drags a storm of your own, scales the rain, adds warming, sets the dry days and moves the thresholds. The browser runs a copy of the model (`web/js/model.js`), and a test checks that it gives the same answers as Python.
+   - Scenario and role switches work on every page. The map needs internet for its tiles; the rest works offline.
 
 ## 5. Proposed tickets (input for `/scope`)
 
 | # | Ticket | Blocked by | Done when |
 | --- | --- | --- | --- |
-| 01 | Walking skeleton: example data → graph → triage → HTML | none | **Done in this draft**: `python -m landslide_triage build` writes the dashboard; tests pass |
+| 01 | Walking skeleton: example data → graph → triage → HTML | none | **Done in this draft**: `python -m landslide_triage build` writes the website; tests pass |
 | 02 | Choose the real demo region | 01 | **Done**: Europe in two levels (see section 2); bounding box, grid and pilot cell in `config/sources.toml` |
 | 03 | Real susceptibility layer (ELSUS v2) | 02 | Europe cells carry the ELSUS mean per cell, and the pilot zones the ELSUS classes; source and date are shown in the evidence |
 | 04 | Real landslide inventory (IFFI / NASA catalogue) | 02 | Past events within 1 km appear as evidence with a link to the record |

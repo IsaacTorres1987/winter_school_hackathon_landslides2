@@ -3,7 +3,7 @@
 Two kinds of proposal pass through here:
 - immediate actions for the current scenario (close a road, evacuate, inspect);
 - planned measures from the catalogue, used by the what-if budget planner.
-Every refusal names its rule, so the dashboard can show why a proposal was blocked.
+Every refusal names its rule, so the website can show why a proposal was blocked.
 """
 
 from __future__ import annotations

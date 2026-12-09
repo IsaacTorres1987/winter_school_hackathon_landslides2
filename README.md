@@ -13,13 +13,22 @@ python -m venv .venv
 .venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 $env:PYTHONPATH = "src"            # macOS/Linux: export PYTHONPATH=src
-python -m landslide_triage build   # writes build/dashboard.html and build/graph/*.ttl
+python -m landslide_triage build   # writes the website to build/site/ (graphs in build/site/graph/)
+python -m landslide_triage serve   # builds, then opens it on http://127.0.0.1:8791
 python -m landslide_triage query red_assets --scenario storm
 python -m landslide_triage query europe_hotspots --scenario storm
 python -m pytest
 ```
 
-Open `build/dashboard.html` in a browser (or serve it: `python -m http.server 8791 --directory build`). Start on the Europe map, click the framed pilot cell to drill down, pick a scenario and a role (authority, road operator, citizen), switch the data-space share of the operator's inspections on and off, click an asset for its evidence, and move the budget slider for the what-if plan. `python -m landslide_triage example-data` regenerates the example CSVs.
+The website has five pages, and "View as" in the header switches between civil protection, the road operator and a resident:
+
+- **Overview**: the situation now and the three steps, from Europe to a decision.
+- **Live map**: Europe on a globe, with the simulation on the left (weather scenario, your own storm to drag across the map, rain amount, a warmer climate, dry days, the data-space share and the model thresholds) and the results on the right. Click the pilot valley to drill down to its roads and places, with terrain, satellite imagery and 3D.
+- **Assets & actions**: every asset with its level, reasons, actions and evidence, and the budget planner with the guardrails on or off.
+- **Data & sources**: the sources, the usage policy, the knowledge graph, the SPARQL queries with their results, and downloads.
+- **How it works**: the method, with charts that follow the simulation, and a check that the browser model gives the same answers as Python.
+
+The map uses MapLibre GL JS with OpenFreeMap tiles, AWS terrain tiles and Sentinel-2 imagery, so it needs an internet connection but no API key. `python -m landslide_triage example-data` regenerates the example CSVs. With Node.js installed, `python -m pytest` also runs the browser model against the Python results.
 
 To plug in a real layer: set its section in `config/sources.toml` to `status = "real"` with the dataset's details, and fill in the loader marked `# TODO real:` in `src/landslide_triage/sources.py`.
 

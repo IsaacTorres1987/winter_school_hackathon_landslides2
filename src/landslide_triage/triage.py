@@ -1,7 +1,7 @@
 """Transparent landslide triage: hazard from ground and trigger, risk from exposure.
 
 Every number that enters a result is also recorded as an evidence item, so the
-dashboard and the knowledge graph can show where it came from. The thresholds
+website and the knowledge graph can show where it came from. The thresholds
 are placeholders until ticket 08 calibrates them from literature.
 """
 
@@ -16,6 +16,7 @@ from .sources import DataBundle
 RAIN_THRESHOLD_MM = 150.0      # 72 h rain counted as a full trigger (placeholder)
 DROUGHT_DAYS = 30              # dry spell after which soil cracking amplifies the trigger
 DROUGHT_AMPLIFIER = 1.5
+DROUGHT_MIN_RAIN_MM = 50.0     # the amplifier needs a real storm, not a drizzle
 SOIL_FACTOR = {"colluvium": 1.15, "clay": 1.10, "weathered_rock": 1.00, "bedrock": 0.85}
 BOREHOLE_RADIUS_KM = 2.0
 HISTORY_RADIUS_KM = 1.0
@@ -72,7 +73,7 @@ def zone_hazard(zone: dict, scen: dict) -> float:
     """Hazard of one cell from its susceptibility and this scenario's trigger, 0-1."""
     s = 0.1 + 0.225 * (zone["susceptibility"] - 1)   # class 1 -> 0.1, class 5 -> 1.0
     rain_ratio = scen["rain_72h_mm"] / RAIN_THRESHOLD_MM
-    if scen["dry_days"] >= DROUGHT_DAYS and scen["rain_72h_mm"] >= 50:
+    if scen["dry_days"] >= DROUGHT_DAYS and scen["rain_72h_mm"] >= DROUGHT_MIN_RAIN_MM:
         rain_ratio *= DROUGHT_AMPLIFIER
     trigger = 0.1 + 0.9 * min(1.0, rain_ratio)
     return round(min(1.0, s * trigger), 3)
@@ -138,7 +139,7 @@ def triage(data: DataBundle, scenario_id: str, use_shared_inspections: bool = Tr
               Evidence("rainfall", f"72 h rain at {best_zone['zone_id']}", f"{zinfo['rain_72h_mm']:.0f} mm, {zinfo['dry_days']:.0f} dry days before",
                        "scenarios", f"{scenario_id}/{best_zone['zone_id']}")]
         reasons.append(f"{zinfo['rain_72h_mm']:.0f} mm rain in 72 h (threshold {RAIN_THRESHOLD_MM:.0f} mm)")
-        if zinfo["dry_days"] >= DROUGHT_DAYS and zinfo["rain_72h_mm"] >= 50:
+        if zinfo["dry_days"] >= DROUGHT_DAYS and zinfo["rain_72h_mm"] >= DROUGHT_MIN_RAIN_MM:
             reasons.append(f"Storm after {zinfo['dry_days']:.0f} dry days: cracked soil lets water in deeper")
 
         confidence = 0.6

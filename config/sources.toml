@@ -2,7 +2,7 @@
 # data/example/ is used. To plug in a real source: write its loader in
 # src/landslide_triage/sources.py (each loader has a TODO saying how), put the
 # file or endpoint in `path`, and set `status = "real"`.
-# Every field below ends up in the evidence the dashboard shows, so a reader
+# Every field below ends up in the evidence the website shows, so a reader
 # always sees which data a result came from.
 
 # Ticket 02, decided 8 Dec: the region is Europe, in two levels.

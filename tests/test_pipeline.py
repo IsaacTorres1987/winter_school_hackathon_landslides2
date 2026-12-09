@@ -6,7 +6,6 @@ from collections import Counter
 
 import pytest
 
-from landslide_triage.dashboard import build
 from landslide_triage.graph import build_graph, evidence_by_asset, run_query
 from landslide_triage.guardrails import immediate_actions, measure_allowed
 from landslide_triage.sources import load_all
@@ -151,16 +150,6 @@ def test_open_only_graph_has_no_inspections(data):
 def test_red_assets_query_matches_triage(data, storm_graph):
     red = run_query(storm_graph, "red_assets")
     assert len(red) == counts(triage(data, "storm"))["RED"]
-
-
-# --- deliverable -------------------------------------------------------------
-
-def test_build_writes_dashboard_and_graphs(tmp_path):
-    target = build(out_dir=tmp_path)
-    html = target.read_text(encoding="utf-8")
-    assert "/*__DATA__*/null" not in html
-    assert "EXAMPLE DATA" in html
-    assert len(list((tmp_path / "graph").glob("*.ttl"))) == 6
 
 
 # --- level 1: Europe screening -----------------------------------------------

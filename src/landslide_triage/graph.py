@@ -5,8 +5,8 @@ result came from), ODRL (usage policy on the inspections), DCTERMS (dataset
 metadata), plus lst: for our own terms. Boreholes and past landslides are
 linked to their source records by URL (rdfs:seeAlso) instead of copied.
 
-The dashboard's evidence panel is filled by a SPARQL query over this graph
-(queries/evidence.rq), so the provenance shown on screen is the graph's.
+The build runs the SPARQL queries in queries/ over this graph, and the website
+shows each query with its results (Data & sources, SPARQL queries).
 """
 
 from __future__ import annotations

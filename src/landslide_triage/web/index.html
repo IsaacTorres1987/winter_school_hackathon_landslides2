@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landslide Triage · Europe</title>
+<meta name="description" content="Landslide early-warning triage for a climate-stressed Europe: screen every 0.5 degree cell, triage the roads, bridges and buildings in the hotspots, and plan measures within a budget. Every result is traceable to its data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312355b'/%3E%3Cpath d='M5 24 13 10l5 8 3-4 6 10z' fill='%23fff'/%3E%3Ccircle cx='23.5' cy='9' r='3.5' fill='%23fbb315'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" href="#/overview" aria-label="Landslide Triage, overview">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#12355b"/><path d="M5 24 13 10l5 8 3-4 6 10z" fill="#fff"/><circle cx="23.5" cy="9" r="3.5" fill="#fbb315"/></svg>
+    <span class="brand-text"><span class="brand-name">Landslide Triage</span><span class="brand-sub">Europe · Team 1</span></span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="#/overview" data-page="overview"><i data-icon="overview"></i><span>Overview</span></a>
+    <a href="#/map" data-page="map"><i data-icon="map"></i><span>Live map</span></a>
+    <a href="#/assets" data-page="assets"><i data-icon="list"></i><span>Assets &amp; actions</span></a>
+    <a href="#/data" data-page="data"><i data-icon="database"></i><span>Data &amp; sources</span></a>
+    <a href="#/method" data-page="method"><i data-icon="book"></i><span>How it works</span></a>
+    <div class="nav-status" id="nav-status"></div>
+  </nav>
+  <div class="top-tools">
+    <a class="example-pill" href="#/data" title="Every number on this site comes from synthetic example data until the real sources are connected. See Data &amp; sources.">Example data</a>
+    <button class="scen-pill" id="scen-pill" type="button" title="The simulation every page shows. Change it on the live map."></button>
+    <label class="role-select"><span>View as</span>
+      <select id="role" aria-label="View as">
+        <option value="authority">Civil protection</option>
+        <option value="road_operator">Road operator</option>
+        <option value="citizen">Resident</option>
+      </select>
+    </label>
+    <button class="menu-btn" id="menu-btn" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="nav"><i data-icon="menu"></i></button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<!-- ======================================================= OVERVIEW -->
+<section class="page" id="page-overview" aria-labelledby="ov-title">
+  <div class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Earth × Linked Data &amp; Data Spaces · Eindhoven Winter School 2026</p>
+      <h1 id="ov-title">Which roads and homes need action before the next storm?</h1>
+      <p class="lead">Landslide maps show where a slope <em>could</em> fail. We add the trigger: the rain forecast and the drought before it. The tool screens all of Europe, then ranks every road, bridge and building in the hotspots as <strong>act now</strong>, <strong>inspect</strong> or <strong>monitor</strong>. Every result links back to the data behind it.</p>
+      <div class="cta">
+        <a class="btn btn-primary btn-lg" href="#/map"><i data-icon="map"></i>Open the live map</a>
+        <a class="btn btn-lg" href="#/method"><i data-icon="book"></i>How it works</a>
+      </div>
+      <ul class="hero-meta">
+        <li><i data-icon="globe"></i><span><span id="ov-n-cells">3,151</span> cells across Europe</span></li>
+        <li><i data-icon="mountain"></i><span><span id="ov-n-assets">15</span> assets in the pilot valley</span></li>
+        <li><i data-icon="link"></i>Every result traceable</li>
+      </ul>
+    </div>
+    <div class="hero-card card" aria-live="polite">
+      <div class="hero-card-head">
+        <div><p class="eyebrow">Situation now</p><h2 id="ov-scen-title">Storm</h2></div>
+        <a class="btn btn-sm" href="#/map">Change on the map<i data-icon="arrow"></i></a>
+      </div>
+      <div class="dotmap-wrap"><canvas id="ov-dots" aria-label="Europe screening, one dot per cell, coloured by triage level" role="img"></canvas>
+        <div class="dotmap-legend" id="ov-dots-legend"></div></div>
+      <div class="kpis kpis-3" id="ov-kpis"></div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="band-inner">
+      <div class="section-head">
+        <h2>Try a scenario</h2>
+        <p>Every page shows the same simulation. Pick one here, or build your own storm on the map.</p>
+      </div>
+      <div class="scen-cards" id="ov-scen-cards"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>From a continent to a decision, in three steps</h2>
+      <p>Each step answers one question. Start at the top, follow the arrow.</p>
+    </div>
+    <ol class="steps">
+      <li class="step card">
+        <span class="step-n">1</span>
+        <h3>Screen Europe</h3>
+        <p class="step-q">Where should we look?</p>
+        <p>Every 0.5° cell (about 55 km) gets a hazard score from its ground and the 72-hour rain. Its risk counts the people who live there.</p>
+        <a class="link-arrow" href="#/map">Europe on the live map<i data-icon="arrow"></i></a>
+      </li>
+      <li class="step card">
+        <span class="step-n">2</span>
+        <h3>Triage the valley</h3>
+        <p class="step-q">What do we do there?</p>
+        <p>In a hotspot, each road, bridge and building is ranked using local evidence: boreholes, past landslides, and the road operator's inspections.</p>
+        <a class="link-arrow" href="#/assets">Assets &amp; actions<i data-icon="arrow"></i></a>
+      </li>
+      <li class="step card">
+        <span class="step-n">3</span>
+        <h3>Plan the budget</h3>
+        <p class="step-q">What should we invest in?</p>
+        <p>For a given budget, the planner picks the allowed measures that remove the most risk. Safety rules block unsafe ideas, such as blasting a moving slope.</p>
+        <a class="link-arrow" href="#/assets/planner">Budget planner<i data-icon="arrow"></i></a>
+      </li>
+    </ol>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>What makes it different</h2>
+    </div>
+    <div class="pillars">
+      <div class="pillar"><span class="pillar-ic"><i data-icon="rain"></i></span><h3>Dynamic, not static</h3><p>Susceptibility maps don't change. The forecast does. A storm after a dry summer moves a slope up the list.</p></div>
+      <div class="pillar"><span class="pillar-ic"><i data-icon="link"></i></span><h3>Traceable</h3><p>Every score is a node in a knowledge graph (PROV-O). Click any result to see the zone, the rain, the borehole and the inspection it came from.</p></div>
+      <div class="pillar"><span class="pillar-ic"><i data-icon="shield"></i></span><h3>Safe by design</h3><p>Five guardrail rules check every proposal. The tool never advises an evacuation for a road, or construction during a storm.</p></div>
+      <div class="pillar"><span class="pillar-ic"><i data-icon="lock"></i></span><h3>Shared under policy</h3><p>The road operator's inspections stay with the operator. They are used under a usage policy (ODRL) for safety triage only, and you can see what they change.</p></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="callout callout-example">
+      <div class="callout-ic"><i data-icon="info"></i></div>
+      <div>
+        <h3>All numbers are example data for now</h3>
+        <p>The Europe grid, the storm and the pilot valley are synthetic, so we could build and test the whole chain first. Each layer has a slot for a real European source, such as ELSUS v2, GHSL, Open-Meteo, OpenStreetMap, IFFI and EGDI. <a href="#/data">See the data plan</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= LIVE MAP -->
+<section class="page page-map" id="page-map" aria-label="Live map">
+  <aside class="panel panel-left" id="sim" aria-label="Simulation controls"></aside>
+  <div class="map-wrap" id="map-wrap">
+    <div id="map" class="map" aria-label="Map of the triage results"></div>
+    <div class="map-top-left">
+      <div class="seg seg-level" id="level-seg" role="tablist" aria-label="Level">
+        <button type="button" role="tab" data-level="europe"><span class="seg-n">1</span>Europe screening</button>
+        <button type="button" role="tab" data-level="pilot"><span class="seg-n">2</span>Pilot valley</button>
+      </div>
+      <nav class="crumbs" id="crumbs" aria-label="Where you are"></nav>
+    </div>
+    <div class="map-tools" id="map-tools"></div>
+    <div class="legend card" id="legend"></div>
+  </div>
+  <aside class="panel panel-right" id="insights" aria-label="Insights"></aside>
+  <div class="mobile-tabs" id="mobile-tabs" role="tablist" aria-label="Panels">
+    <button type="button" data-tab="sim" role="tab"><i data-icon="sliders"></i>Simulate</button>
+    <button type="button" data-tab="insights" role="tab"><i data-icon="alert"></i>Results</button>
+  </div>
+</section>
+
+<!-- ======================================================= ASSETS -->
+<section class="page" id="page-assets" aria-labelledby="as-title">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Level 2 · Pilot valley (synthetic, Dolomites-like) · cell E011.5N46.0</p>
+      <h1 id="as-title">Assets &amp; actions</h1>
+      <p class="lead">Every road, bridge, settlement and building in the pilot valley, ranked for the current simulation. Open a row to see why, what to do now, and the evidence behind it.</p>
+    </div>
+    <div class="page-head-side">
+      <a class="btn" href="#/map" id="as-to-map"><i data-icon="map"></i>Show on the map</a>
+    </div>
+  </header>
+  <div class="kpis kpis-4" id="as-kpis"></div>
+  <div class="as-grid">
+    <div class="card card-flush">
+      <div class="toolbar" id="as-toolbar"></div>
+      <div id="as-table" class="table-wrap"></div>
+    </div>
+    <aside class="card planner" id="planner" aria-labelledby="pl-title"></aside>
+  </div>
+</section>
+
+<!-- ======================================================= DATA -->
+<section class="page" id="page-data" aria-labelledby="ds-title">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Linked data · data space · provenance</p>
+      <h1 id="ds-title">Data &amp; sources</h1>
+      <p class="lead">Where each number comes from, who may use the sensitive data and for what, and how it all connects in one knowledge graph that you can query and download.</p>
+    </div>
+  </header>
+  <div class="with-toc">
+    <nav class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <a href="#ds-sources">Sources</a>
+      <a href="#ds-space">Data space</a>
+      <a href="#ds-graph">Knowledge graph</a>
+      <a href="#ds-sparql">SPARQL queries</a>
+      <a href="#ds-downloads">Downloads</a>
+    </nav>
+    <div class="doc">
+      <section id="ds-sources" class="doc-sec">
+        <h2>Sources</h2>
+        <p>One entry per data layer, from <code>config/sources.toml</code>. To connect a real source, a teammate changes one loader and one line of that file. The rest of the pipeline stays the same.</p>
+        <div id="ds-sources-body"></div>
+      </section>
+      <section id="ds-space" class="doc-sec">
+        <h2>Data space: shared, not copied</h2>
+        <p>Open data needs no policy. Only one input is sensitive: the provincial road operator's inspection reports. They stay with the operator and reach the triage under a usage policy, in the shape of ODRL, so the same agreement could later run on a real data-space connector (for example Eclipse Dataspace Components).</p>
+        <div class="grid-2" id="ds-space-body"></div>
+      </section>
+      <section id="ds-graph" class="doc-sec">
+        <h2>Knowledge graph</h2>
+        <p>The pipeline writes every input, policy and result as RDF, using standard vocabularies, so other tools can read it without our code.</p>
+        <div id="ds-graph-body"></div>
+      </section>
+      <section id="ds-sparql" class="doc-sec">
+        <h2>SPARQL queries</h2>
+        <p>The lists on this site are not hard-coded. The pipeline runs these queries over the graph with rdflib. The results below are for the preset scenario <span class="scen-name"></span>, with the inspections shared.</p>
+        <div id="ds-sparql-body"></div>
+      </section>
+      <section id="ds-downloads" class="doc-sec">
+        <h2>Downloads</h2>
+        <div id="ds-downloads-body"></div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= METHOD -->
+<section class="page" id="page-method" aria-labelledby="me-title">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Method · version 0.1 · placeholder thresholds</p>
+      <h1 id="me-title">How it works</h1>
+      <p class="lead">A transparent score, not a black box. Each step below is a few lines of code in <code>src/landslide_triage/</code>. The charts use the live simulation, so they change when you move the sliders on the map.</p>
+    </div>
+  </header>
+  <div class="with-toc">
+    <nav class="toc" aria-label="On this page">
+      <p class="toc-title">On this page</p>
+      <a href="#me-pipeline">The pipeline</a>
+      <a href="#me-hazard">1 · Hazard</a>
+      <a href="#me-risk">2 · Risk and levels</a>
+      <a href="#me-evidence">3 · Local evidence</a>
+      <a href="#me-rules">4 · Guardrails</a>
+      <a href="#me-plan">5 · Budget planner</a>
+      <a href="#me-check">Model check</a>
+      <a href="#me-limits">Limits and next steps</a>
+      <a href="#me-credits">Team and credits</a>
+    </nav>
+    <div class="doc">
+      <section id="me-pipeline" class="doc-sec">
+        <h2>The pipeline</h2>
+        <div class="flow" aria-label="Pipeline from sources to views">
+          <div class="flow-step"><i data-icon="database"></i><b>Sources</b><span>one loader per layer</span></div>
+          <div class="flow-step"><i data-icon="graph"></i><b>Knowledge graph</b><span>GeoSPARQL, SOSA, PROV-O, ODRL</span></div>
+          <div class="flow-step"><i data-icon="alert"></i><b>Triage</b><span>hazard × exposure → level</span></div>
+          <div class="flow-step"><i data-icon="shield"></i><b>Guardrails</b><span>5 rules on every proposal</span></div>
+          <div class="flow-step"><i data-icon="euro"></i><b>What-if</b><span>best plan for a budget</span></div>
+          <div class="flow-step"><i data-icon="users"></i><b>Views</b><span>authority, operator, resident</span></div>
+        </div>
+        <p>Python builds everything (<code>python -m landslide_triage build</code>). This website runs the same model again in your browser, which is why the sliders respond instantly. The <a href="#me-check">model check</a> shows that both give the same answer.</p>
+      </section>
+
+      <section id="me-hazard" class="doc-sec">
+        <h2>1 · Hazard: ground × trigger</h2>
+        <div class="formula">hazard = <span>s</span> × <span>trigger</span>, &nbsp; s = 0.1 + 0.225 × (susceptibility − 1), &nbsp; trigger = 0.1 + 0.9 × min(1, rain<sub>72h</sub> ÷ <b class="v-thr">150</b> mm)</div>
+        <p>The <b>ground</b> part comes from the susceptibility class (1 = stable, 5 = very prone). It runs from 0.1 to 1.0. The <b>trigger</b> grows with the 72-hour rain until it reaches the full-trigger amount. If the soil was dry for <b class="v-dd">30</b> days or more before a real storm (≥ 50 mm), the rain counts <b class="v-amp">1.5</b>× harder: cracked soil lets water in deeper.</p>
+        <div class="chart-card card">
+          <div class="chart-head"><h3>Hazard by 72-hour rain, for each ground class</h3>
+            <label class="switch"><input type="checkbox" id="ch-hazard-dry"><span></span>After a drought</label></div>
+          <div id="ch-hazard" class="chart"></div>
+          <p class="chart-note">The dashed lines are the hazard thresholds of the levels. Change the thresholds under <em>Model settings</em> on the live map.</p>
+        </div>
+      </section>
+
+      <section id="me-risk" class="doc-sec">
+        <h2>2 · Risk and the three levels</h2>
+        <p><b>Risk = hazard × exposure.</b> For an asset, exposure is the larger of its criticality (a main road 0.9, a farm track 0.3) and its people ÷ 500. For a Europe cell, exposure is log₁₀(population) ÷ log₁₀(3 million).</p>
+        <div class="levels">
+          <div class="level-card lv-red"><span class="lvl lvl-red"><b>3</b>Act now</span><p>hazard ≥ <b class="v-rh">0.65</b> <em>and</em> risk ≥ <b class="v-rr">0.45</b></p><p class="muted">Close, evacuate or secure now.</p></div>
+          <div class="level-card lv-amber"><span class="lvl lvl-amber"><b>2</b>Inspect</span><p>hazard ≥ <b class="v-ah">0.45</b> <em>or</em> risk ≥ <b class="v-ar">0.25</b></p><p class="muted">Inspect within 48 hours.</p></div>
+          <div class="level-card lv-green"><span class="lvl lvl-green"><b>1</b>Monitor</span><p>everything else</p><p class="muted">Routine monitoring.</p></div>
+        </div>
+        <div class="chart-card card">
+          <div class="chart-head"><h3>Every asset in the pilot valley, by hazard and risk</h3></div>
+          <div id="ch-matrix" class="chart"></div>
+          <p class="chart-note">Areas show where each level applies. Hover a dot to see the asset.</p>
+        </div>
+      </section>
+
+      <section id="me-evidence" class="doc-sec">
+        <h2>3 · Local evidence and confidence</h2>
+        <p>In the pilot valley, the zone hazard is refined with what is known on the spot. Each item below also becomes an evidence link in the knowledge graph.</p>
+        <div class="table-wrap"><table class="tbl" id="me-factors"></table></div>
+        <p>Confidence starts at 60 %. A borehole nearby adds 15 points, and so does an inspection from the last 60 days. A landslide inventory older than 3 years takes 5 points off. Confidence is shown with every result, so a low score never looks more certain than it is.</p>
+      </section>
+
+      <section id="me-rules" class="doc-sec">
+        <h2>4 · Guardrails</h2>
+        <p>An autonomous tool needs limits. Every proposed action and measure passes these rules. A blocked proposal stays visible, with the rule that blocked it.</p>
+        <div id="me-rules-body" class="rules"></div>
+      </section>
+
+      <section id="me-plan" class="doc-sec">
+        <h2>5 · Budget planner</h2>
+        <p>For each asset that is not at level 1, the planner may pick one main measure (drainage, structural or nature-based) and one monitoring measure, from the measures the guardrails allow. It then picks the mix that removes the most total risk within the budget: an exact knapsack in steps of €10,000. It is small enough to explain on a slide and exact enough to defend.</p>
+        <div class="table-wrap"><table class="tbl" id="me-measures"></table></div>
+      </section>
+
+      <section id="me-check" class="doc-sec">
+        <h2>Model check</h2>
+        <div id="me-check-body"></div>
+      </section>
+
+      <section id="me-limits" class="doc-sec">
+        <h2>Limits and next steps</h2>
+        <ul class="checklist">
+          <li><b>Example data.</b> The grid, storm, valley and costs are synthetic. Tickets 03–07 and 12 replace them with ELSUS v2, Open-Meteo/ERA5-Land, OpenStreetMap, IFFI and EGDI boreholes, and GHSL population.</li>
+          <li><b>Placeholder thresholds.</b> 150 mm, 30 dry days and the level cut-offs are reasonable guesses. Ticket 08 calibrates them from the literature for the chosen region.</li>
+          <li><b>One hazard.</b> Rain- and drought-triggered landslides only. Other Earth hazards (subsidence, rockfall from freeze–thaw) come in the next version.</li>
+          <li><b>Screening is coarse.</b> A 0.5° cell averages a lot of ground. Level 1 only says where to look. Decisions are made at level 2.</li>
+          <li><b>Advice, not command.</b> The tool supports civil protection staff. It does not replace their judgement or official warnings.</li>
+        </ul>
+      </section>
+
+      <section id="me-credits" class="doc-sec">
+        <h2>Team and credits</h2>
+        <p>Team 1 · element Earth · domain Linked Data &amp; Data Spaces · topic <em>Autonomous triage for a climate-stressed built environment</em>. 4TU/14UAS × EC³ Winter School, Eindhoven, 8–10 December 2026.</p>
+        <p class="muted">Map: <a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre GL JS</a>, <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> tiles © <a href="https://www.openmaptiles.org" target="_blank" rel="noopener">OpenMapTiles</a>, data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Terrain: Tilezen terrain tiles on AWS Open Data. Imagery: Sentinel-2 cloudless by EOX (contains modified Copernicus Sentinel data 2020). The design takes ideas from GDACS, Meteoalarm, the Swiss natural-hazards portal, Varsom, WRI Aqueduct and Windy (see <code>docs/Design benchmark.md</code>).</p>
+      </section>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot" id="foot">
+  <div class="foot-inner">
+    <div class="foot-brand"><b>Landslide Triage</b> · Team 1 · Earth × Linked Data &amp; Data Spaces</div>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="#/overview">Overview</a><a href="#/map">Live map</a><a href="#/assets">Assets &amp; actions</a><a href="#/data">Data &amp; sources</a><a href="#/method">How it works</a>
+    </nav>
+    <p class="foot-note">Example data for a hackathon prototype. Not an official warning service. In an emergency, follow your civil protection authority.</p>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script src="data/bundle.js"></script>
+<script src="js/model.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/map.js"></script>
+<script src="js/pages/overview.js"></script>
+<script src="js/pages/mapview.js"></script>
+<script src="js/pages/assets.js"></script>
+<script src="js/pages/data.js"></script>
+<script src="js/pages/method.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
